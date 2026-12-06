@@ -1,0 +1,146 @@
+{
+ "monday": "2026-12-07",
+ "theme": "旅",
+ "days": [
+  {
+   "date": "2026-12-07",
+   "era": "ポスト印象派・象徴主義",
+   "angle": "西洋の近代社会を離れて南洋や南仏へ赴いた画家たちは、未知の空間に新たな生の可能性を投影しました。エコツーリズムや二拠点生活が広まる現代において、理想郷を追い求める旅の衝動と他者理解のあり方を問い直します。",
+   "thinker": "フーコー",
+   "artists": [
+    "paul-gauguin",
+    "paul-signac"
+   ],
+   "works": [
+    {
+     "artist": "paul-gauguin",
+     "title_ja": "タヒチの女（浜辺にて）"
+    },
+    {
+     "artist": "paul-signac",
+     "title_ja": "サン＝トロペの港"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-08",
+   "era": "20世紀以降",
+   "angle": "地中海の強い光や北アフリカの風土への旅は、画家たちに従来の造形規範を解体させ独自の色彩体系を生み出させました。国境を越えた移動が日常化する現代において、異文化との邂逅が個人の自己表現をどう更新するかを考えます。",
+   "thinker": "ドゥルーズ",
+   "artists": [
+    "andre-derain",
+    "paul-klee"
+   ],
+   "works": [
+    {
+     "artist": "andre-derain",
+     "title_ja": "コリウールの港"
+    },
+    {
+     "artist": "paul-klee",
+     "title_ja": "パルナッソス山へ"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "era": "古代・中世・初期ネーデルラント",
+   "angle": "中世後期の北方において、聖遺物巡礼や来世への旅路は現世の風景描写の中に象徴的に織り込まれました。現代のパワースポット巡りや自己探求の旅にも通じる、移動によって内面的な救済を求める人間の実存を見つめます。",
+   "thinker": "キルケゴール",
+   "artists": [
+    "hans-memling",
+    "jan-van-eyck"
+   ],
+   "works": [
+    {
+     "artist": "hans-memling",
+     "title_ja": "聖ウルスラの聖遺物箱"
+    },
+    {
+     "artist": "jan-van-eyck",
+     "title_ja": "宰相ロランの聖母"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-10",
+   "era": "ルネサンス・マニエリスム",
+   "angle": "アルプス山脈を越えてイタリアへ旅した北方ルネサンスの巨匠たちは、古典古代の知と壮大な自然観を自らの表現に融合させました。グローバルな知の循環と地域固有の文化的アイデンティティが交錯する、現代の国際交流の原点を探ります。",
+   "thinker": "パノフスキー",
+   "artists": [
+    "albrecht-durer",
+    "pieter-bruegel-the-elder"
+   ],
+   "works": [
+    {
+     "artist": "albrecht-durer",
+     "title_ja": "騎士と死と悪魔"
+    },
+    {
+     "artist": "pieter-bruegel-the-elder",
+     "title_ja": "雪中の狩人"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-11",
+   "era": "バロック・ロココ",
+   "angle": "18世紀の貴族階級によるグランドツアーは、旅の記念品としての景観画や古代への憧れを反映した理想風景を発達させました。SNS映えする観光地消費やバーチャル旅行が浸透する現代社会に向けて、旅の経験が記号化される構造を批判的に検討します。",
+   "thinker": "ボードリヤール",
+   "artists": [
+    "canaletto",
+    "claude-lorrain"
+   ],
+   "works": [
+    {
+     "artist": "canaletto",
+     "title_ja": "カナル・グランデのレガッタ"
+    },
+    {
+     "artist": "claude-lorrain",
+     "title_ja": "海港 シバの女王の上陸"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-12",
+   "era": "新古典主義・ロマン主義",
+   "angle": "荒れ狂う嵐や峻険な山嶺を巡るロマン主義の旅は、人間の理性や制御を圧倒する大自然の畏怖を描き出しました。気候変動や環境危機に直面する現代において、自然の力に対する謙虚さと崇高の感情を再考します。",
+   "thinker": "カント",
+   "artists": [
+    "caspar-david-friedrich",
+    "turner"
+   ],
+   "works": [
+    {
+     "artist": "caspar-david-friedrich",
+     "title_ja": "雲海の上の旅人"
+    },
+    {
+     "artist": "turner",
+     "title_ja": "吹雪、港の沖合の蒸気船"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-13",
+   "era": "写実主義・印象派",
+   "angle": "鉄道網の発達による郊外への行楽旅行や異国趣味の探訪は、光と動きに満ちた近代的余暇の光景を定着させました。ファストな観光消費と視覚文化が結びついた現代において、旅先を「まなざす」行為の持つ意味を掘り下げます。",
+   "thinker": "ソンタグ",
+   "artists": [
+    "claude-monet",
+    "john-singer-sargent"
+   ],
+   "works": [
+    {
+     "artist": "claude-monet",
+     "title_ja": "ラ・グルヌイエール"
+    },
+    {
+     "artist": "john-singer-sargent",
+     "title_ja": "エル・ハレオ"
+    }
+   ]
+  }
+ ]
+}
