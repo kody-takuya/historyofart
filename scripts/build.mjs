@@ -36,7 +36,7 @@ ${SITE ? `<link rel="canonical" href="${ROOT_URL}${path}">` : ''}<script>window.
 <nav><a href="/">今日の美術史</a><a href="/timeline.html">年表</a><a href="/artists/">芸術家</a><a href="/about.html">このサイトについて</a></nav>
 </div></header>
 <main class="${wide ? 'wrap wide' : 'wrap'}">${body}</main>
-<footer class="site"><div class="wrap"><p class="notice"><b>ご注意</b>コンテンツはAIにより自動生成されています。内容の誤りや画像とキャプションのズレなどが存在する可能性があります。</p>作品画像は Wikimedia Commons のパブリックドメイン／自由ライセンス素材を使用しています。出典は各画像のキャプションをご覧ください。</div></footer>
+<footer class="site"><div class="wrap"><p class="notice">ご注意：コンテンツはAIにより自動生成されています。内容の誤りや画像とキャプションのズレなどが存在する可能性があります。</p>作品画像は Wikimedia Commons のパブリックドメイン／自由ライセンス素材を使用しています。出典は各画像のキャプションをご覧ください。</div></footer>
 ${script}<script src="/assets/lightbox.js" defer></script></body></html>`;
 }
 
