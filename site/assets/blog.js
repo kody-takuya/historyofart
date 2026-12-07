@@ -25,6 +25,6 @@
   dj.addEventListener('change', () => {
     if (!dj.value) return;
     const s = window.POST_DATES[dj.value];
-    location.href = s ? `/posts/${s}.html` : `/archive/${dj.value.slice(0, 7)}.html`;
+    location.href = (window.BASE || '') + (s ? `/posts/${s}.html` : `/archive/${dj.value.slice(0, 7)}.html`);
   });
 })();

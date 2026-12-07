@@ -4,7 +4,10 @@ import { join } from 'node:path';
 import { ROOT, REGIONS, MOVEMENTS, loadArtists, loadPosts, loadCommonsCache, wikiUrl, fmtYear } from './lib/data.mjs';
 
 const OUT = join(ROOT, 'dist');
-const SITE = process.env.SITE_URL || '';
+const SITE = (process.env.SITE_URL || '').replace(/\/$/, '');
+// サブパス（例: /historyofart）で公開するときの接頭辞。ローカルでは空。
+const BASE = (process.env.BASE_PATH || '').replace(/\/$/, '');
+const ROOT_URL = SITE + BASE;
 const artists = loadArtists().sort((a, b) => a.born - b.born);
 const byId = new Map(artists.map((a) => [a.id, a]));
 const posts = loadPosts();
@@ -24,7 +27,7 @@ function layout({ title, path, body, wide = false, extraHead = '', script = '' }
   return `<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(full)}</title>
-${SITE ? `<link rel="canonical" href="${SITE}${path}">` : ''}
+${SITE ? `<link rel="canonical" href="${ROOT_URL}${path}">` : ''}<script>window.BASE=${JSON.stringify(BASE)}</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/style.css">${extraHead}
 </head><body>
@@ -41,7 +44,11 @@ ${script}<script src="/assets/lightbox.js" defer></script></body></html>`;
 const ASSET_V = createHash('md5').update(readdirSync(join(ROOT, 'site', 'assets')).sort().map((f) => readFileSync(join(ROOT, 'site', 'assets', f))).join('')).digest('hex').slice(0, 8);
 
 function write(path, html) {
-  if (path.endsWith('.html')) html = html.replace(/\/assets\/(style\.css|blog\.js|timeline\.js|lightbox\.js)/g, `$&?v=${ASSET_V}`);
+  if (path.endsWith('.html')) {
+    html = html.replace(/\/assets\/(style\.css|blog\.js|timeline\.js|lightbox\.js)/g, `$&?v=${ASSET_V}`);
+    // サイト内の絶対パス（"/..."）にサブパスを付ける。外部 URL（https:// や //）はそのまま
+    if (BASE) html = html.replace(/\b(href|src|action)="\/(?!\/)/g, `$1="${BASE}/`);
+  }
   const f = join(OUT, path.endsWith('/') ? path + 'index.html' : path);
   mkdirSync(join(f, '..'), { recursive: true });
   writeFileSync(f, html);
@@ -121,7 +128,7 @@ const monthJa = (k) => `${k.slice(0, 4)}年${Number(k.slice(5))}月`;
 // 本文検索用のインデックス（全記事の題・紹介文・本文・登場芸術家名）
 const stripLinks = (t) => t.replace(/\[\[[a-z0-9-]+\|([^\]]+)\]\]/g, '$1');
 write('assets/posts.json', JSON.stringify(posts.map((p) => ({
-  u: `/posts/${p.slug}.html`, d: p.date, t: p.title, l: p.lede || '', k: p.kind === 'exhibitions' ? '関東の美術展' : p.theme || '',
+  u: `${BASE}/posts/${p.slug}.html`, d: p.date, t: p.title, l: p.lede || '', k: p.kind === 'exhibitions' ? '関東の美術展' : p.theme || '',
   x: [...(p.paragraphs || []).map(stripLinks), ...(p.transcript || []).map((l) => l.text), ...(p.items || []).map((i) => `${i.title} ${i.venue || ''}`),
     ...(p.artists || []).map((id) => byId.get(id)?.name_ja || '')].join(' '),
 }))));
@@ -133,7 +140,7 @@ const side = (cur) => `<aside class="side">
 <h3>月別</h3>
 <ul class="archive">${months.map(([k, n]) => `<li><a href="/archive/${k}.html"${k === cur ? ' class="on"' : ''}>${monthJa(k)}</a> <small>${n}</small></li>`).join('')}</ul>
 </aside>`;
-const listScript = `<script>window.POSTS_URL='/assets/posts.json';window.POST_DATES=${JSON.stringify(Object.fromEntries(posts.filter((p) => p.kind !== 'exhibitions').map((p) => [p.date, p.slug])))}</script><script src="/assets/blog.js"></script>`;
+const listScript = `<script>window.POSTS_URL='${BASE}/assets/posts.json';window.POST_DATES=${JSON.stringify(Object.fromEntries(posts.filter((p) => p.kind !== 'exhibitions').map((p) => [p.date, p.slug])))}</script><script src="/assets/blog.js"></script>`;
 const listPage = (inner, cur) => `<div class="blog"><div class="main"><div id="res" hidden></div><div id="list">${inner}</div></div>${side(cur)}</div>`;
 
 const pages = Math.max(1, Math.ceil(posts.length / PER));
@@ -175,15 +182,15 @@ write('about.html', layout({ title: 'このサイトについて', path: '/about
 const pods = posts.filter((p) => p.audio);
 write('feed.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel>
-<title>今日の美術史</title><link>${SITE}/</link><language>ja</language><description>西洋美術史の毎朝のポッドキャスト</description><itunes:explicit>false</itunes:explicit>
-${pods.slice(0, 50).map((p) => `<item><title>${esc(p.title)}</title><link>${SITE}/posts/${p.slug}.html</link><guid>${SITE}/posts/${p.slug}.html</guid>
+<title>今日の美術史</title><link>${ROOT_URL}/</link><language>ja</language><description>西洋美術史の毎朝のポッドキャスト</description><itunes:explicit>false</itunes:explicit>
+${pods.slice(0, 50).map((p) => `<item><title>${esc(p.title)}</title><link>${ROOT_URL}/posts/${p.slug}.html</link><guid>${ROOT_URL}/posts/${p.slug}.html</guid>
 <pubDate>${new Date(`${p.date}T06:00:00+09:00`).toUTCString()}</pubDate><description>${esc(p.lede || '')}</description>
 <enclosure url="${esc(p.audio.url)}" length="${p.audio.bytes || 0}" type="audio/mpeg"/></item>`).join('\n')}
 </channel></rss>`);
 
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${['/', '/timeline.html', '/artists/', ...months.map(([k]) => `/archive/${k}.html`), ...artists.map((a) => `/artists/${a.id}.html`), ...posts.map((p) => `/posts/${p.slug}.html`)].map((u) => `<url><loc>${SITE}${u}</loc></url>`).join('\n')}</urlset>`);
-write('robots.txt', `User-agent: *\nAllow: /\n${SITE ? `Sitemap: ${SITE}/sitemap.xml\n` : ''}`);
+${['/', '/timeline.html', '/artists/', ...months.map(([k]) => `/archive/${k}.html`), ...artists.map((a) => `/artists/${a.id}.html`), ...posts.map((p) => `/posts/${p.slug}.html`)].map((u) => `<url><loc>${ROOT_URL}${u}</loc></url>`).join('\n')}</urlset>`);
+write('robots.txt', `User-agent: *\nAllow: /\n${SITE ? `Sitemap: ${ROOT_URL}/sitemap.xml\n` : ''}`);
 write('404.html', layout({ title: 'ページが見つかりません', path: '/404.html', body: '<h1 class="page">ページが見つかりません</h1><p><a href="/">ブログへ戻る</a></p>' }));
 
 console.log(`built: ${artists.length} artists, ${posts.length} posts, ${Object.values(cache).filter((c) => c.ok).length} images`);

@@ -1,0 +1,6 @@
+# GitHub Actions の Deploy から `wrangler deploy --var ORIGIN:<Cloud Run の URL>` で反映する
+name = "historyofart"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+routes = [{ pattern = "4stories.me/historyofart*", zone_name = "4stories.me" }]

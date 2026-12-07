@@ -31,8 +31,8 @@
         let l = lanes.findIndex((e) => e < x1); if (l < 0) { l = lanes.length; lanes.push(0); } lanes[l] = need;
         const c = movements[a.m]?.[1] || '#666', top = y + l * 24;
         html += w > a.n.length * 11 + 12
-          ? `<a class="bar" id="${a.id}" data-t="${label(a)}" href="/artists/${a.id}.html" style="left:${x1}px;width:${w}px;top:${top}px;background:${c}">${a.n}</a>`
-          : `<a class="bar" id="${a.id}" data-t="${label(a)}" href="/artists/${a.id}.html" style="left:${x1}px;width:${w}px;top:${top}px;background:${c}"></a><a class="lbl" href="/artists/${a.id}.html" style="left:${x1 + w + 4}px;top:${top}px">${a.n}</a>`;
+          ? `<a class="bar" id="${a.id}" data-t="${label(a)}" href="${window.BASE || ''}/artists/${a.id}.html" style="left:${x1}px;width:${w}px;top:${top}px;background:${c}">${a.n}</a>`
+          : `<a class="bar" id="${a.id}" data-t="${label(a)}" href="${window.BASE || ''}/artists/${a.id}.html" style="left:${x1}px;width:${w}px;top:${top}px;background:${c}"></a><a class="lbl" href="${window.BASE || ''}/artists/${a.id}.html" style="left:${x1 + w + 4}px;top:${top}px">${a.n}</a>`;
       }
       y += lanes.length * 24 + 10;
     }

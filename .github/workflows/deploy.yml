@@ -13,6 +13,10 @@ jobs:
     env:
       SERVICE: historyofart
       IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/web/historyofart
+      BASE_PATH: /historyofart
+      DOMAIN: 4stories.me
+      # Cloudflare の API トークン（Secrets の CLOUDFLARE_API_TOKEN）が登録されていれば 4stories.me にも公開する
+      HAS_CF: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
         with: { ref: main }
@@ -24,10 +28,12 @@ jobs:
           service_account: ${{ vars.GCP_SA_EMAIL }}
       - uses: google-github-actions/setup-gcloud@v2
       - name: Validate / resolve images / build
+        env:
+          SITE_URL: ${{ (secrets.CLOUDFLARE_API_TOKEN != '' && 'https://4stories.me') || vars.SITE_URL }}
         run: |
           node scripts/validate.mjs
           node scripts/resolve-images.mjs
-          SITE_URL="${{ vars.SITE_URL }}" node scripts/build.mjs
+          node scripts/build.mjs
       - run: gcloud auth configure-docker ${{ vars.GCP_REGION }}-docker.pkg.dev --quiet
       - run: |
           docker build -t "$IMAGE:${{ github.sha }}" .
@@ -36,3 +42,34 @@ jobs:
           gcloud run deploy "$SERVICE" --image "$IMAGE:${{ github.sha }}" --region ${{ vars.GCP_REGION }} \
             --project ${{ vars.GCP_PROJECT_ID }} --allow-unauthenticated --port 8080 \
             --min-instances 0 --max-instances 3 --memory 256Mi --cpu 1
+      - name: Cloud Run URL
+        id: run
+        run: |
+          url="$(gcloud run services describe "$SERVICE" --region ${{ vars.GCP_REGION }} --project ${{ vars.GCP_PROJECT_ID }} --format='value(status.url)')"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Cloud Run: $url$BASE_PATH/"
+      # Workers のルートには、ドメインに Cloudflare 経由（オレンジ雲）の DNS レコードが必要。
+      # 4stories.me にまだ何もなければ、ダミーの AAAA 100::（プロキシ有効）を1件だけ作る。既存のレコードには触らない。
+      - name: Cloudflare DNS placeholder
+        if: env.HAS_CF == 'true'
+        continue-on-error: true
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          api() { curl -fsS -H "Authorization: Bearer $CF_TOKEN" -H 'Content-Type: application/json' "$@"; }
+          zone="$(api "https://api.cloudflare.com/client/v4/zones?name=$DOMAIN" | jq -r '.result[0].id // empty')"
+          [ -n "$zone" ] || { echo "::warning::$DOMAIN のゾーンが見えません。トークンの対象ゾーンを確認してください"; exit 1; }
+          n="$(api "https://api.cloudflare.com/client/v4/zones/$zone/dns_records?name=$DOMAIN" | jq '[.result[] | select(.type=="A" or .type=="AAAA" or .type=="CNAME")] | length')"
+          if [ "$n" = 0 ]; then
+            api -X POST "https://api.cloudflare.com/client/v4/zones/$zone/dns_records" \
+              --data "{\"type\":\"AAAA\",\"name\":\"$DOMAIN\",\"content\":\"100::\",\"proxied\":true,\"comment\":\"Workers routes placeholder\"}" >/dev/null
+            echo "$DOMAIN に AAAA 100::（プロキシ有効）を作成しました"
+          else
+            echo "$DOMAIN には既に DNS レコードがあります"
+          fi
+      - name: Cloudflare Worker (4stories.me/historyofart)
+        if: env.HAS_CF == 'true'
+        working-directory: cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --yes wrangler@4 deploy --var "ORIGIN:${{ steps.run.outputs.url }}"
