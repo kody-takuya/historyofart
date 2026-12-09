@@ -29,8 +29,6 @@
   ];
   var n = photos.length;
   var stack = document.getElementById('stack');
-  var caption = document.getElementById('caption');
-  var counter = document.getElementById('counter');
 
   // 開くたびに並びをランダムにする
   var order = [];
@@ -39,7 +37,7 @@
     var j = Math.floor(Math.random() * (k + 1));
     var t = order[k]; order[k] = order[j]; order[j] = t;
   }
-  var step = 0, leaving = false;
+  var leaving = false;
 
   // 上から4枚だけ先に読み込み、残りはページの読み込みが終わってから読む
   var cards = photos.map(function (p) {
@@ -68,8 +66,6 @@
       cards[i].el.style.zIndex = n - rank;
       cards[i].el.style.transform = 'translate(-50%, -50%) ' + move;
     });
-    caption.textContent = photos[top][2];
-    counter.textContent = (step % n + 1) + ' / ' + n;
   }
 
   stack.addEventListener('click', function () {
@@ -78,7 +74,6 @@
     render();
     setTimeout(function () {
       order = order.slice(1).concat(order[0]);
-      step += 1;
       leaving = false;
       for (var c = 0; c < 4; c++) load(order[c]);
       render();
