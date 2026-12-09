@@ -1,0 +1,10 @@
+# 4stories.me の直下に置く個人サイト（静的ファイルのみ）
+# /historyofart は ../cloudflare の Worker（より具体的なルート）が受け持つので、ここでは触らない
+name = "4stories-home"
+compatibility_date = "2026-12-01"
+workers_dev = false
+routes = [{ pattern = "4stories.me/*", zone_name = "4stories.me" }]
+
+[assets]
+directory = "./public"
+not_found_handling = "404-page"

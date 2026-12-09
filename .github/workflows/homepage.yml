@@ -1,0 +1,28 @@
+name: Deploy homepage (4stories.me)
+on:
+  push:
+    branches: [main]
+    paths: ['homepage/**', '.github/workflows/homepage.yml']
+  workflow_dispatch:
+concurrency: { group: homepage, cancel-in-progress: false }
+permissions: { contents: read }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Cloudflare Worker (4stories.me/)
+        working-directory: homepage
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --yes wrangler@4 deploy
+      - name: Check 4stories.me
+        continue-on-error: true
+        run: |
+          sleep 15
+          for u in https://4stories.me/ https://4stories.me/stack.js https://4stories.me/historyofart/; do
+            out="$(curl -sS -o /dev/null -m 20 -w '%{http_code} %{content_type}' "$u" 2>&1)"
+            echo "::notice title=http::$u -> $out"
+          done
