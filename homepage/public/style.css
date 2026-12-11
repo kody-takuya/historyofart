@@ -25,10 +25,11 @@ a:hover { color: #7a2e3a; }
 .card img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; background: #f3f3f3; }
 
 .side {
-  min-width: 0; box-sizing: border-box; padding: 128px 48px 48px;
-  display: flex; flex-direction: column; justify-content: space-between; gap: 48px;
+  min-width: 0; box-sizing: border-box; padding: 0 48px 48px;
+  display: flex; flex-direction: column; gap: 32px;
 }
-h1 { font-weight: 600; font-size: 40px; line-height: 1.4; letter-spacing: 0.12em; margin: 0; }
+/* タイトルは右側の上端とナビ（Profile）のちょうど中間に置く。高さが変わっても比率は同じ */
+h1 { font-weight: 600; font-size: 40px; line-height: 1.4; letter-spacing: 0.12em; margin: auto 0; }
 h1 a { text-decoration: none; }
 .nav { display: flex; flex-direction: column; gap: 4px; font-size: 24px; letter-spacing: 0.06em; }
 .nav a { text-decoration: none; }
@@ -58,4 +59,5 @@ footer {
 @media (max-width: 900px) {
   .hero { grid-template-columns: minmax(0, 1fr); }
   .side { padding: 40px 24px 32px; gap: 32px; }
+  h1 { margin: 0; }
 }
