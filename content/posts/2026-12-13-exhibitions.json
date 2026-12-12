@@ -1,0 +1,119 @@
+{
+ "kind": "exhibitions",
+ "date": "2026-12-13",
+ "slug": "2026-12-13-exhibitions",
+ "theme": "展覧会情報",
+ "title": "関東で出会う珠玉の西洋美術展ガイド",
+ "lede": "関東エリアで開催中および今後2か月以内に開幕する注目の西洋美術展をご紹介。印象派の巨匠から北欧絵画、デザインまで、多彩な名作を巡る冬のアート体験をお届けします。",
+ "paragraphs": [
+  "上野エリアでは、東京都美術館の「オルセー美術館所蔵 いまを生きる歓び」にてミレー《落穂拾い》やファン・ゴッホ《星月夜》などの至宝が来日しているほか、国立西洋美術館では「テート美術館 ターナー展」、上野の森美術館では初来日作品多数の「シンシナティ美術館展」が開催されるなど、世界屈指の名画を堪能できる大型企画が充実しています。",
+  "丸の内・東京駅周辺でも充実した展示が揃います。三菱一号館美術館では日本近代洋画の礎を築いた「フォンタネージ」の回顧展、東京ステーションギャラリーでは北欧ノルウェーの大自然を描いた「ニコライ・アストルップ」の日本初回顧展が開かれ、奥深い西洋美術の潮流をじっくりと体感できます。",
+  "さらに神奈川方面では、ポーラ美術館でモネ没後100年を記念したコレクション展が現代アートと響き合う形で長期開催されているほか、年明け1月からはパナソニック汐留美術館で北欧スウェーデンの近代陶磁器を特集する展覧会がスタートするなど、近現代の美意識に触れる好機が続きます。"
+ ],
+ "items": [
+  {
+   "title": "モネ没後100年・開館25周年記念 あたらしい目 ― モネと21世紀のアート",
+   "venue": "ポーラ美術館",
+   "period": "2026年6月17日（水）〜2027年4月7日（水）",
+   "url": "https://www.polamuseum.or.jp/",
+   "note": "収蔵するモネの油彩画19点を一挙公開し、国内外の現代作家による作品と対話させながら鑑賞する大規模展です。"
+  },
+  {
+   "title": "シンシナティ美術館展 ～アメリカに渡ったヨーロッパの至宝～",
+   "venue": "上野の森美術館",
+   "period": "2026年10月10日（土）〜2027年1月10日（日）",
+   "url": "https://www.cincinnati-art2026.jp/",
+   "note": "ファン・ゴッホ最晩年の傑作をはじめ、出品作84点中81点が日本初公開となる貴重なコレクション展です。"
+  },
+  {
+   "title": "フォンタネージ――イタリアの光・心の風景",
+   "venue": "三菱一号館美術館",
+   "period": "2026年10月17日（土）〜2027年1月24日（日）",
+   "url": "https://mimt.jp/",
+   "note": "近代日本の洋画教育に貢献したイタリアの画家フォンタネージの画業を約200点の作品でたどる回顧展です。"
+  },
+  {
+   "title": "小企画展 劇場をめぐるイメージ―ドラクロワ、ドーミエからトゥールーズ=ロートレック、クリンガーまで",
+   "venue": "国立西洋美術館（版画素描展示室）",
+   "period": "2026年10月20日（火）〜2027年1月11日（月・祝）",
+   "url": "https://www.nmwa.go.jp/",
+   "note": "19世紀後半のヨーロッパを中心に、劇場や舞台を題材にした版画・素描作品を紹介する特集展示です。"
+  },
+  {
+   "title": "テート美術館 ターナー展――崇高の絵画、現代美術との対話",
+   "venue": "国立西洋美術館",
+   "period": "2026年10月24日（土）〜2027年2月21日（日）",
+   "url": "https://www.nmwa.go.jp/",
+   "note": "英国の風景画の巨匠ターナーの崇高美あふれる名画と、現代アーティストの表現を呼応させる意欲的な企画展です。"
+  },
+  {
+   "title": "エトランゼたち ―洋画家たちのヨーロッパ体験",
+   "venue": "アーティゾン美術館",
+   "period": "2026年10月24日（土）〜2027年1月31日（日）",
+   "url": "https://www.artizon.museum/",
+   "note": "渡欧した日本の近代洋画家たちが本場の西洋絵画と対峙し、独自の表現を模索した軌跡を収蔵品から検証します。"
+  },
+  {
+   "title": "東京都美術館開館100周年記念 オルセー美術館所蔵 いまを生きる歓び",
+   "venue": "東京都美術館",
+   "period": "2026年11月14日（土）〜2027年3月28日（日）",
+   "url": "https://art.nikkei.com/orsay2627/",
+   "note": "ミレー《落穂拾い》やゴッホ《星月夜》など、パリ・オルセー美術館が誇る名品約110点が集う記念特別展です。"
+  },
+  {
+   "title": "ニコライ・アストルップ 創造する庭",
+   "venue": "東京ステーションギャラリー",
+   "period": "2026年11月21日（土）〜2027年1月31日（日）",
+   "url": "https://www.ejrcf.or.jp/gallery/exhibition/202611_astrup.html",
+   "note": "ムンクと並ぶノルウェーの巨匠ニコライ・アストルップの自然と暮らしを描いた油彩・版画を紹介する日本初回顧展です。"
+  },
+  {
+   "title": "マルク・シャガール『ラ・フォンテーヌ寓話集』",
+   "venue": "神奈川県立近代美術館 葉山",
+   "period": "2026年11月28日（土）〜2027年2月28日（日）",
+   "url": "https://www.moma.pref.kanagawa.jp/",
+   "note": "シャガールが手掛けた初期の代表的銅版画集『ラ・フォンテーヌ寓話集』全100点を前後期に分けて公開します。"
+  },
+  {
+   "title": "スウェーデンのうつわ グスタフスベリのある暮らし",
+   "venue": "パナソニック汐留美術館",
+   "period": "2027年1月16日（土）〜3月22日（月・振替休日）",
+   "url": "https://panasonic.co.jp/ew/museum/exhibition/27/270116/",
+   "note": "スウェーデン国立美術館所蔵の名品約300点を通じて、北欧デザインを代表する製陶所の歩みと器の魅力を紹介します。"
+  }
+ ],
+ "sources": [
+  {
+   "title": "bijutsukan-navi.com",
+   "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFTOUwId0LXjh0rdwlyRaYiznSYqkcHgKrj9ztZYojpCXSSES_PeOOzmb8B5zUCnNxomOo26136qdVX6B7pEOMHhcs7saS9vfK4eMZcUZ0IPYMn3MeOAq42XiFC373ZaQ=="
+  },
+  {
+   "title": "veltra.com",
+   "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGljd7I7GeKYCdh87cZxges7Yrj2raiEnMc9Kj459cfr8Qv7FPHeDTKOFqwhFu951EMRHAkx0ky_a2gOLsByOX_-kCQSx0Bx2rHebovrEbx4UQtNY4UYJEIZvHuaBspd1FJ45Dkmj3c3_Z0CtQ9qB1T"
+  },
+  {
+   "title": "tokyoartbeat.com",
+   "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFc2ZefLnWebNsgX5mCENL16IZqUgcuhpS_LLM4nHZFe7Yb--XX2b2lX7F9F-ui33DWbSDugduVlIlMyQ7N-7niRcbtnOKAd9iXnpdDsdB65Yka8K4in5zEdanAXxTYYP48ZbuCKe8gp2J-GUGWEnzf2gXMuWtPm1aM"
+  },
+  {
+   "title": "tobikan.jp",
+   "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEklrcKgYjPtzpkDsTvOA1WNcefXThSg-d0vuvottdg-3CioJfyLnYm2iKWqpX5kIP4WPKqGAM9iI9Vbdz_yNnPjuB1rrQ5B8BA_aLfAYSgywaMjFFupsXQJ6I9Oatyl-eLDMgXdp4U"
+  },
+  {
+   "title": "museum.or.jp",
+   "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH2lx_7uh1rXrFIqNyzjhGZGoSmJFo-ikMTET0M9Ftn-7MOJzS4Y_muxtD4Ny0I_RSgOYYN1_GxTwPZgRkErdLXJ5hQs9t6WGvH8VMAbx9ewEUUD_ZVNnMaxw0="
+  },
+  {
+   "title": "museum.or.jp",
+   "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFY4O82TLwhh4BW1__P9olvwSj-KsM-1ymCEQFDU-4VrlHsQcRd09KgRZecD-cdwG0Y4w19H2FTwjuvRV5nC3Dl-Wzro3FMOJvzbLGDVKj0xtk77MNEyl621YN6"
+  },
+  {
+   "title": "keizai.biz",
+   "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFwZz9QkmpIfplyY-T60g6owF113bpxco3UP_kZJBZAv4zSV8F5EtPsFdkuhfx2sHpIP-gWq55yLT4OhF0ZT56v2WVQ1mpP2DnG51XRcTaMjnKdUEh6VCB7QNTE-5ZeKF2eBmE="
+  },
+  {
+   "title": "artagenda.jp",
+   "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFa8M8slGLryggkAmaQaUMM1dOr4Z4wwXaI01rSZ8UtIkpTgZfUkaTjZTOXsatdE_0jBIpcz11BT1czk5OxEM9uUuEQ7GZ4sKUNXhwMjuODcbXkv0E5OquUr2i2hGt2AnXCtU32GMU="
+  }
+ ]
+}
