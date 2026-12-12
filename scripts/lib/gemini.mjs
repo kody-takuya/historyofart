@@ -53,6 +53,7 @@ export async function synthesize(lines, voices) {
   });
   const part = r.candidates?.[0]?.content?.parts?.find((p) => p.inlineData);
   if (!part) throw new Error('TTS から音声が返りませんでした');
+  console.log(`TTS 音声: ${part.inlineData.mimeType}, ${Buffer.byteLength(part.inlineData.data, 'base64')} バイト`);
   return Buffer.from(part.inlineData.data, 'base64');
 }
 
