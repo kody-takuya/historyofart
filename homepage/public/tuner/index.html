@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simple Tuner</title>
+<style>
+  :root { --hue: 30; --glow: 0; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center;
+         justify-content:center; gap:20px; padding:16px; color:#fff; font-family:system-ui,sans-serif;
+         background: radial-gradient(circle at 50% 40%, hsl(var(--hue) 60% calc(10% + var(--glow)*14%)) 0%, #07070c 70%);
+         transition: background .3s; overflow:hidden; }
+  .modes { display:flex; padding:4px; gap:4px; border-radius:999px; background:rgba(255,255,255,.08);
+           backdrop-filter:blur(8px); }
+  .modes button { border:0; background:none; color:#fff; opacity:.6; padding:10px 26px; font-size:1rem;
+                  border-radius:999px; cursor:pointer; transition:.2s; }
+  .modes button.active { opacity:1; background:rgba(255,255,255,.18); box-shadow:0 0 18px rgba(255,255,255,.15); }
+
+  .gauge { position:relative; width:min(92vw,460px); }
+  .gauge svg { width:100%; display:block; overflow:visible; }
+  #needle { transform-origin:200px 210px; transition:transform .12s cubic-bezier(.3,1.4,.6,1); }
+  #note { position:absolute; left:0; right:0; bottom:8%; text-align:center; font-size:clamp(4.5rem,22vw,8rem);
+          font-weight:800; line-height:1; letter-spacing:-.03em;
+          text-shadow:0 0 calc(10px + var(--glow)*40px) hsl(var(--hue) 100% 60% / calc(.3 + var(--glow)*.7)); }
+  #note small { font-size:.35em; font-weight:600; vertical-align:top; opacity:.7; margin-left:2px; }
+  #info { display:flex; gap:24px; opacity:.6; font-variant-numeric:tabular-nums; min-height:1.4em; }
+
+  .pegs { display:flex; gap:14px; flex-wrap:wrap; justify-content:center; }
+  .peg { width:52px; height:52px; border-radius:50%; display:grid; place-items:center; font-weight:700;
+         background:radial-gradient(circle at 35% 30%, #4a4a58, #1a1a22); color:#aaa;
+         box-shadow:inset 0 -3px 6px rgba(0,0,0,.6), 0 4px 10px rgba(0,0,0,.5); transition:.2s; }
+  .peg.hit { transform:scale(1.18); color:#fff;
+             background:radial-gradient(circle at 35% 30%, hsl(var(--hue) 90% 65%), hsl(var(--hue) 80% 30%));
+             box-shadow:0 0 24px hsl(var(--hue) 100% 55% / .8), inset 0 -3px 6px rgba(0,0,0,.4); }
+
+  #start { width:84px; height:84px; border:0; border-radius:50%; cursor:pointer; display:grid; place-items:center;
+           background:radial-gradient(circle at 35% 30%, #6dffb0, #1fa564); box-shadow:0 0 0 0 rgba(61,220,132,.6);
+           animation:pulse 1.6s infinite; }
+  #start[hidden] { display:none; }
+  #start svg { width:38px; fill:#04140b; }
+  @keyframes pulse { to { box-shadow:0 0 0 26px rgba(61,220,132,0); } }
+</style>
+</head>
+<body>
+  <div class="modes">
+    <button data-mode="guitar" class="active">🎸</button>
+    <button data-mode="ukulele">🌺</button>
+  </div>
+
+  <div class="gauge">
+    <svg viewBox="0 0 400 230">
+      <defs>
+        <linearGradient id="arc" x1="0" x2="1">
+          <stop offset="0" stop-color="#ff4d4d"/><stop offset=".35" stop-color="#ffb020"/>
+          <stop offset=".5" stop-color="#3ddc84"/><stop offset=".65" stop-color="#ffb020"/>
+          <stop offset="1" stop-color="#ff4d4d"/>
+        </linearGradient>
+        <filter id="blur"><feGaussianBlur stdDeviation="6"/></filter>
+      </defs>
+      <path d="M 40 210 A 160 160 0 0 1 360 210" fill="none" stroke="url(#arc)" stroke-width="10"
+            stroke-linecap="round" opacity=".9"/>
+      <path d="M 40 210 A 160 160 0 0 1 360 210" fill="none" stroke="url(#arc)" stroke-width="10"
+            stroke-linecap="round" filter="url(#blur)" opacity=".5"/>
+      <g id="ticks"></g>
+      <g id="needle">
+        <line x1="200" y1="210" x2="200" y2="62" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="200" cy="210" r="9" fill="#fff"/>
+      </g>
+      <text x="22" y="226" fill="#ff4d4d" font-size="26" font-weight="700">♭</text>
+      <text x="360" y="226" fill="#ff4d4d" font-size="26" font-weight="700">♯</text>
+    </svg>
+    <div id="note">♪</div>
+  </div>
+
+  <div id="info"><span id="freq"></span><span id="cents"></span></div>
+  <div class="pegs" id="strings"></div>
+
+  <button id="start" aria-label="mic">
+    <svg viewBox="0 0 24 24"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm7-4a7 7 0 0 1-14 0H3a9 9 0 0 0 8 8.94V23h2v-3.06A9 9 0 0 0 21 11h-2z"/></svg>
+  </button>
+
+<script>
+const TUNINGS = {
+  guitar:  [["E2",82.41],["A2",110.00],["D3",146.83],["G3",196.00],["B3",246.94],["E4",329.63]],
+  ukulele: [["G4",392.00],["C4",261.63],["E4",329.63],["A4",440.00]],
+};
+let mode = "guitar", ctx, analyser, buf, smooth = null, lastHit = 0;
+const $ = id => document.getElementById(id);
+const root = document.documentElement.style;
+
+// 目盛り (±50cent = ±60°)
+$("ticks").innerHTML = Array.from({length: 11}, (_, i) => {
+  const a = (i - 5) * 12 * Math.PI / 180, major = i === 5 || i % 5 === 0, r1 = major ? 132 : 140;
+  const p = r => `${200 + r * Math.sin(a)} ${210 - r * Math.cos(a)}`;
+  return `<line x1="${p(r1).split(" ")[0]}" y1="${p(r1).split(" ")[1]}" x2="${p(154).split(" ")[0]}" y2="${p(154).split(" ")[1]}"
+    stroke="#fff" stroke-opacity="${i === 5 ? 1 : .5}" stroke-width="${i === 5 ? 4 : 2}"/>`;
+}).join("");
+
+function renderStrings() {
+  $("strings").innerHTML = TUNINGS[mode].map(([n]) => `<div class="peg" data-n="${n}">${n.replace(/\d/, "")}</div>`).join("");
+}
+document.querySelectorAll(".modes button").forEach(b => b.onclick = () => {
+  mode = b.dataset.mode;
+  document.querySelectorAll(".modes button").forEach(x => x.classList.toggle("active", x === b));
+  renderStrings(); smooth = null;
+});
+renderStrings();
+
+// 正規化自己相関(NSDF)による基本周波数の検出
+function detectPitch(x, sr) {
+  let rms = 0;
+  for (let i = 0; i < x.length; i++) rms += x[i] * x[i];
+  if (Math.sqrt(rms / x.length) < 0.01) return null;
+  const half = x.length >> 1;
+  const minLag = Math.floor(sr / 1000), maxLag = Math.min(half, Math.floor(sr / 60));
+  const nsdf = new Float32Array(maxLag + 1);
+  for (let lag = minLag; lag <= maxLag; lag++) {
+    let r = 0, m = 0;
+    for (let i = 0; i < half; i++) { r += x[i] * x[i + lag]; m += x[i] * x[i] + x[i + lag] * x[i + lag]; }
+    nsdf[lag] = m ? 2 * r / m : 0;
+  }
+  let lag = minLag;
+  while (lag < maxLag && nsdf[lag] > 0) lag++;
+  let max = 0;
+  for (let i = lag; i <= maxLag; i++) if (nsdf[i] > max) max = nsdf[i];
+  if (max < 0.8) return null;
+  let best = -1;
+  for (let i = lag + 1; i < maxLag; i++) {
+    if (nsdf[i] > nsdf[i-1] && nsdf[i] >= nsdf[i+1] && nsdf[i] >= 0.9 * max) { best = i; break; }
+  }
+  if (best < 0) return null;
+  const a = nsdf[best-1], b = nsdf[best], c = nsdf[best+1];
+  return sr / (best + (a - c) / (2 * (a - 2 * b + c) || 1));
+}
+
+function update(now) {
+  analyser.getFloatTimeDomainData(buf);
+  const f = detectPitch(buf, ctx.sampleRate);
+  if (f) {
+    lastHit = now;
+    smooth = smooth && Math.abs(1200 * Math.log2(f / smooth)) < 100 ? smooth * 0.6 + f * 0.4 : f;
+    const [name, target] = TUNINGS[mode].reduce((p, c) =>
+      Math.abs(Math.log(smooth / c[1])) < Math.abs(Math.log(smooth / p[1])) ? c : p);
+    const cents = 1200 * Math.log2(smooth / target);
+    const clamped = Math.max(-50, Math.min(50, cents));
+    const closeness = Math.max(0, 1 - Math.abs(cents) / 30);   // 1=ぴったり
+    $("note").innerHTML = name.replace(/\d/, "") + `<small>${name.slice(-1)}</small>`;
+    $("freq").textContent = smooth.toFixed(1) + " Hz";
+    $("cents").textContent = (cents > 0 ? "+" : "") + Math.round(cents);
+    $("needle").style.transform = `rotate(${clamped * 1.2}deg)`;
+    root.setProperty("--hue", Math.round(closeness * 140 + 5));   // 赤橙 → 緑
+    root.setProperty("--glow", Math.abs(cents) < 5 ? 1 : closeness * .4);
+    document.querySelectorAll(".peg").forEach(s => s.classList.toggle("hit", s.dataset.n === name));
+  } else if (now - lastHit > 1500) {
+    root.setProperty("--glow", 0);
+    $("needle").style.transform = "rotate(0deg)";
+    document.querySelectorAll(".peg").forEach(s => s.classList.remove("hit"));
+  }
+  requestAnimationFrame(update);
+}
+
+$("start").onclick = async () => {
+  try {
+    // iOS Safari: AudioContext はタップ直後(await より前)に作って resume する
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    ctx.resume();
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error("mic unsupported");
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    await ctx.resume();
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 8192;
+    buf = new Float32Array(analyser.fftSize);
+    ctx.createMediaStreamSource(stream).connect(analyser);
+    $("start").hidden = true;
+    requestAnimationFrame(update);
+  } catch (e) {
+    $("info").style.opacity = 1;
+    $("info").textContent = "⚠ " + e.name + ": " + e.message;
+  }
+};
+</script>
+</body>
+</html>
