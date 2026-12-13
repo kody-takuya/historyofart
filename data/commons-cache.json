@@ -6834,5 +6834,17 @@
   "credit": "https://www.cezannecatalogue.com/catalogue/entry.php?id=639 direct link",
   "license": "Public domain",
   "licenseUrl": ""
+ },
+ "EL JALEO-SINGER.jpg": {
+  "ok": true,
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/EL_JALEO-SINGER.jpg/960px-EL_JALEO-SINGER.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "full": "https://upload.wikimedia.org/wikipedia/commons/9/92/EL_JALEO-SINGER.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "page": "https://commons.wikimedia.org/wiki/File:EL_JALEO-SINGER.jpg",
+  "width": 900,
+  "height": 608,
+  "author": "John Singer Sargent",
+  "credit": "http://www.gardnermuseum.org/collection/artwork/1st_floor/spanish_cloister/el_jaleo?filter=artist:3184",
+  "license": "Public domain",
+  "licenseUrl": ""
  }
 }
