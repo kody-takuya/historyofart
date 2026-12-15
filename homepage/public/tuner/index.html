@@ -62,7 +62,6 @@
            border:1px solid var(--fg); padding:10px 32px; cursor:pointer; transition:color .15s, border-color .15s; }
   #start:hover { color:var(--accent); border-color:var(--accent); }
   #start[hidden] { display:none; }
-  .hint { margin:20px 0 0; font-size:12px; color:var(--mute); line-height:1.8; }
 
   footer { border-top:1px solid var(--line); }
   footer .wrap { padding-top:24px; padding-bottom:32px; font-size:12px; color:var(--mute); }
@@ -100,13 +99,12 @@
     </div>
 
     <div class="reading"><div id="note">–</div></div>
-    <p id="state">マイクをオンにして、弦を1本ずつ鳴らしてください</p>
+    <p id="state"></p>
     <p id="info"></p>
 
     <ol class="strings" id="strings"></ol>
 
     <button type="button" id="start">マイクをオンにする</button>
-    <p class="hint">標準チューニング　ギター：E A D G B E　／　ウクレレ：G C E A</p>
   </div>
 </main>
 
@@ -181,7 +179,7 @@ function idle() {
   $("needle").style.transform = "rotate(0deg)";
   $("note").textContent = "–";
   $("info").textContent = "";
-  if (analyser) $("state").textContent = "弦を鳴らしてください";
+  $("state").textContent = "";
   document.querySelectorAll(".str").forEach(s => s.classList.remove("hit"));
 }
 
@@ -197,7 +195,7 @@ function update(now) {
     $("app").classList.toggle("ok", ok);
     $("app").classList.remove("idle");
     $("note").innerHTML = name.replace(/\d/, "") + `<small>${name.slice(-1)}</small>`;
-    $("state").textContent = ok ? "合っています" : cents < 0 ? "低い ― 弦を締めてください" : "高い ― 弦をゆるめてください";
+    $("state").textContent = ok ? "合っています" : cents < 0 ? "低い" : "高い";
     $("info").textContent = `${smooth.toFixed(1)} Hz　${r > 0 ? "+" : r < 0 ? "−" : "±"}${Math.abs(r)} セント`;
     $("needle").style.transform = `rotate(${Math.max(-50, Math.min(50, cents)) * 1.2}deg)`;
     document.querySelectorAll(".str").forEach(s => s.classList.toggle("hit", s.dataset.n === name));
@@ -223,7 +221,6 @@ $("start").onclick = async () => {
     buf = new Float32Array(analyser.fftSize);
     ctx.createMediaStreamSource(stream).connect(analyser);
     $("start").hidden = true;
-    $("state").textContent = "弦を鳴らしてください";
     requestAnimationFrame(update);
   } catch (e) {
     $("state").textContent =
