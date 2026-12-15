@@ -32,12 +32,14 @@
   .modes button[aria-pressed="true"] { color:var(--fg); border-bottom-color:var(--fg); }
   .modes button:hover { color:var(--accent); }
 
-  .gauge { width:100%; margin-top:20px; }
+  .gauge { width:100%; margin-top:8px; }
   .gauge svg { width:100%; display:block; overflow:visible; }
   #needle { transform-origin:200px 200px; transition:transform .15s ease-out; color:var(--fg); }
   #needle line { stroke:currentColor; transition:stroke .2s; }
   #needle circle { fill:currentColor; transition:fill .2s; }
   .ok #needle { color:var(--accent); }
+  .idle #needle { color:#c8c8c8; }
+  .idle #note { color:#d0d0d0; font-weight:400; }
   .gauge text { font-size:12px; fill:var(--mute); letter-spacing:.08em; font-family:"Hiragino Sans","Noto Sans JP",sans-serif; }
 
   .reading { margin-top:4px; line-height:1; }
@@ -75,7 +77,7 @@
 <body>
 <header><div class="wrap"><a class="brand" href="/">4stories</a></div></header>
 
-<main id="app">
+<main id="app" class="idle">
   <div class="wrap">
     <h1>チューナー</h1>
 
@@ -175,6 +177,7 @@ function nearest(f) {
 
 function idle() {
   $("app").classList.remove("ok");
+  $("app").classList.add("idle");
   $("needle").style.transform = "rotate(0deg)";
   $("note").textContent = "–";
   $("info").textContent = "";
@@ -192,6 +195,7 @@ function update(now) {
     const ok = Math.abs(cents) < IN_TUNE;
     const r = Math.round(cents);
     $("app").classList.toggle("ok", ok);
+    $("app").classList.remove("idle");
     $("note").innerHTML = name.replace(/\d/, "") + `<small>${name.slice(-1)}</small>`;
     $("state").textContent = ok ? "合っています" : cents < 0 ? "低い ― 弦を締めてください" : "高い ― 弦をゆるめてください";
     $("info").textContent = `${smooth.toFixed(1)} Hz　${r > 0 ? "+" : r < 0 ? "−" : "±"}${Math.abs(r)} セント`;
