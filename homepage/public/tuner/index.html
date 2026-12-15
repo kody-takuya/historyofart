@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>チューナー | 4stories</title>
+<title>Tuner</title>
 <meta name="description" content="ギターとウクレレのチューナー（標準チューニング）。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,13 +20,12 @@
   .wrap { width:100%; max-width:560px; margin:0 auto; padding:0 24px; }
   header { border-bottom:1px solid var(--line); }
   header .wrap { display:flex; align-items:center; min-height:72px; }
-  .brand { font-size:20px; font-weight:600; letter-spacing:.12em; text-decoration:none; }
+  .brand { font-size:20px; font-weight:600; letter-spacing:.12em; margin:0; line-height:1.5; }
 
   main { flex:1; }
   main .wrap { padding-top:48px; padding-bottom:56px; display:flex; flex-direction:column; align-items:center; text-align:center; }
-  h1 { font-size:26px; font-weight:600; letter-spacing:.1em; margin:0; line-height:1.5; }
 
-  .modes { display:flex; gap:36px; margin:28px 0 8px; }
+  .modes { display:flex; gap:36px; margin:0 0 8px; }
   .modes button { font:inherit; font-size:15px; letter-spacing:.08em; color:var(--mute); background:none; border:0;
                   border-bottom:1px solid transparent; padding:2px 0; cursor:pointer; }
   .modes button[aria-pressed="true"] { color:var(--fg); border-bottom-color:var(--fg); }
@@ -74,12 +73,10 @@
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="brand" href="/">4stories</a></div></header>
+<header><div class="wrap"><h1 class="brand">Tuner</h1></div></header>
 
 <main id="app" class="idle">
   <div class="wrap">
-    <h1>チューナー</h1>
-
     <div class="modes">
       <button type="button" data-mode="guitar" aria-pressed="true">ギター</button>
       <button type="button" data-mode="ukulele" aria-pressed="false">ウクレレ</button>
@@ -108,7 +105,7 @@
   </div>
 </main>
 
-<footer><div class="wrap">© 4stories</div></footer>
+<footer><div class="wrap">© 4stories.me</div></footer>
 
 <script>
 const TUNINGS = {
