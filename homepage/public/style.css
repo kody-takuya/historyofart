@@ -43,8 +43,11 @@ main { max-width: 1240px; margin: 0 auto; padding: 96px 24px 0; display: flex; f
 .name .en { margin-left: 16px; font-family: 'Hiragino Sans', 'Noto Sans JP', sans-serif; font-weight: 400; font-size: 14px; letter-spacing: 0.04em; color: #444; }
 .row > .body > p { margin: 0; }
 .row > .body > p.name { margin-bottom: 8px; }
-.item { padding: 20px 0; }
-.item.first { padding-top: 0; border-bottom: 1px solid #e6e6e6; }
+.group + .group { margin-top: 48px; }
+.group h3 { margin: 0 0 4px; font-size: 12px; font-weight: 400; letter-spacing: 0.14em; color: #6b6b6b; }
+.item { padding: 14px 0; }
+.item + .item { border-top: 1px solid #e6e6e6; }
+.group h3 + .item { padding-top: 0; }
 .item .title { font-size: 18px; text-decoration: none; }
 .item p { margin: 2px 0 0; color: #444; font-size: 14px; }
 .shots { display: flex; gap: 8px; margin-top: 12px; opacity: 0.85; }
