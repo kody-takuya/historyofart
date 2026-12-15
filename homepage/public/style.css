@@ -48,7 +48,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 96px 24px 0; display: flex; f
 .item { padding: 14px 0; }
 .item + .item { border-top: 1px solid #e6e6e6; }
 .group h3 + .item { padding-top: 0; }
-.item .title { font-size: 18px; text-decoration: none; }
+.item .title { font-size: 18px; }
 .item p { margin: 2px 0 0; color: #444; font-size: 14px; }
 .shots { display: flex; gap: 8px; margin-top: 12px; opacity: 0.85; }
 .shots img { display: block; width: 140px; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: top; border: 1px solid #eee; }
