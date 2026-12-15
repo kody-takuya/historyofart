@@ -3,107 +3,139 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Simple Tuner</title>
+<title>チューナー | 4stories</title>
+<meta name="description" content="ギターとウクレレのチューナー（標準チューニング）。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500&family=Noto+Serif+JP:wght@500;600&display=swap">
 <style>
-  :root { --hue: 30; --glow: 0; }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center;
-         justify-content:center; gap:20px; padding:16px; color:#fff; font-family:system-ui,sans-serif;
-         background: radial-gradient(circle at 50% 40%, hsl(var(--hue) 60% calc(10% + var(--glow)*14%)) 0%, #07070c 70%);
-         transition: background .3s; overflow:hidden; }
-  .modes { display:flex; padding:4px; gap:4px; border-radius:999px; background:rgba(255,255,255,.08);
-           backdrop-filter:blur(8px); }
-  .modes button { border:0; background:none; color:#fff; opacity:.6; padding:10px 26px; font-size:1rem;
-                  border-radius:999px; cursor:pointer; transition:.2s; }
-  .modes button.active { opacity:1; background:rgba(255,255,255,.18); box-shadow:0 0 18px rgba(255,255,255,.15); }
+  :root { --fg:#1a1a1a; --mute:#6b6b6b; --line:#e6e6e6; --accent:#7a2e3a; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:#fff; color:var(--fg); font:16px/1.9 "Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;
+         -webkit-text-size-adjust:100%; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; }
+  h1, .brand, #note, .str b { font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif; }
+  a { color:inherit; text-decoration-color:#bbb; text-underline-offset:4px; }
+  a:hover { color:var(--accent); }
 
-  .gauge { position:relative; width:min(92vw,460px); }
+  .wrap { width:100%; max-width:560px; margin:0 auto; padding:0 24px; }
+  header { border-bottom:1px solid var(--line); }
+  header .wrap { display:flex; align-items:center; min-height:72px; }
+  .brand { font-size:20px; font-weight:600; letter-spacing:.12em; text-decoration:none; }
+
+  main { flex:1; }
+  main .wrap { padding-top:48px; padding-bottom:56px; display:flex; flex-direction:column; align-items:center; text-align:center; }
+  h1 { font-size:26px; font-weight:600; letter-spacing:.1em; margin:0; line-height:1.5; }
+
+  .modes { display:flex; gap:36px; margin:28px 0 8px; }
+  .modes button { font:inherit; font-size:15px; letter-spacing:.08em; color:var(--mute); background:none; border:0;
+                  border-bottom:1px solid transparent; padding:2px 0; cursor:pointer; }
+  .modes button[aria-pressed="true"] { color:var(--fg); border-bottom-color:var(--fg); }
+  .modes button:hover { color:var(--accent); }
+
+  .gauge { width:100%; margin-top:20px; }
   .gauge svg { width:100%; display:block; overflow:visible; }
-  #needle { transform-origin:200px 210px; transition:transform .12s cubic-bezier(.3,1.4,.6,1); }
-  #note { position:absolute; left:0; right:0; bottom:8%; text-align:center; font-size:clamp(4.5rem,22vw,8rem);
-          font-weight:800; line-height:1; letter-spacing:-.03em;
-          text-shadow:0 0 calc(10px + var(--glow)*40px) hsl(var(--hue) 100% 60% / calc(.3 + var(--glow)*.7)); }
-  #note small { font-size:.35em; font-weight:600; vertical-align:top; opacity:.7; margin-left:2px; }
-  #info { display:flex; gap:24px; opacity:.6; font-variant-numeric:tabular-nums; min-height:1.4em; }
+  #needle { transform-origin:200px 200px; transition:transform .15s ease-out; color:var(--fg); }
+  #needle line { stroke:currentColor; transition:stroke .2s; }
+  #needle circle { fill:currentColor; transition:fill .2s; }
+  .ok #needle { color:var(--accent); }
+  .gauge text { font-size:12px; fill:var(--mute); letter-spacing:.08em; font-family:"Hiragino Sans","Noto Sans JP",sans-serif; }
 
-  .pegs { display:flex; gap:14px; flex-wrap:wrap; justify-content:center; }
-  .peg { width:52px; height:52px; border-radius:50%; display:grid; place-items:center; font-weight:700;
-         background:radial-gradient(circle at 35% 30%, #4a4a58, #1a1a22); color:#aaa;
-         box-shadow:inset 0 -3px 6px rgba(0,0,0,.6), 0 4px 10px rgba(0,0,0,.5); transition:.2s; }
-  .peg.hit { transform:scale(1.18); color:#fff;
-             background:radial-gradient(circle at 35% 30%, hsl(var(--hue) 90% 65%), hsl(var(--hue) 80% 30%));
-             box-shadow:0 0 24px hsl(var(--hue) 100% 55% / .8), inset 0 -3px 6px rgba(0,0,0,.4); }
+  .reading { margin-top:4px; line-height:1; }
+  #note { font-size:clamp(72px,22vw,108px); font-weight:500; letter-spacing:.02em; transition:color .2s; }
+  #note small { font-size:.3em; color:var(--mute); margin-left:4px; }
+  #state { margin:16px 0 0; min-height:1.9em; font-size:15px; letter-spacing:.04em; transition:color .2s; }
+  #info { margin:2px 0 0; min-height:1.9em; font-size:13px; color:var(--mute); font-variant-numeric:tabular-nums; letter-spacing:.04em; }
+  .ok #note, .ok #state { color:var(--accent); }
 
-  #start { width:84px; height:84px; border:0; border-radius:50%; cursor:pointer; display:grid; place-items:center;
-           background:radial-gradient(circle at 35% 30%, #6dffb0, #1fa564); box-shadow:0 0 0 0 rgba(61,220,132,.6);
-           animation:pulse 1.6s infinite; }
+  .strings { list-style:none; padding:0; margin:28px 0 0; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .str { width:52px; padding:8px 0 6px; border:1px solid var(--line); color:var(--mute); line-height:1.3;
+         transition:background .15s, color .15s, border-color .15s; }
+  .str span { display:block; font-size:11px; letter-spacing:.04em; }
+  .str b { display:block; font-size:20px; font-weight:500; color:var(--fg); }
+  .str.hit { background:var(--fg); border-color:var(--fg); color:#fff; }
+  .str.hit b { color:#fff; }
+  .ok .str.hit { background:var(--accent); border-color:var(--accent); }
+
+  #start { margin-top:40px; font:inherit; font-size:15px; letter-spacing:.08em; color:var(--fg); background:#fff;
+           border:1px solid var(--fg); padding:10px 32px; cursor:pointer; transition:color .15s, border-color .15s; }
+  #start:hover { color:var(--accent); border-color:var(--accent); }
   #start[hidden] { display:none; }
-  #start svg { width:38px; fill:#04140b; }
-  @keyframes pulse { to { box-shadow:0 0 0 26px rgba(61,220,132,0); } }
+  .hint { margin:20px 0 0; font-size:12px; color:var(--mute); line-height:1.8; }
+
+  footer { border-top:1px solid var(--line); }
+  footer .wrap { padding-top:24px; padding-bottom:32px; font-size:12px; color:var(--mute); }
+
+  @media (max-width:420px) {
+    main .wrap { padding-top:36px; }
+    .strings { gap:8px; }
+    .str { width:46px; }
+  }
 </style>
 </head>
 <body>
-  <div class="modes">
-    <button data-mode="guitar" class="active">🎸</button>
-    <button data-mode="ukulele">🌺</button>
+<header><div class="wrap"><a class="brand" href="/">4stories</a></div></header>
+
+<main id="app">
+  <div class="wrap">
+    <h1>チューナー</h1>
+
+    <div class="modes">
+      <button type="button" data-mode="guitar" aria-pressed="true">ギター</button>
+      <button type="button" data-mode="ukulele" aria-pressed="false">ウクレレ</button>
+    </div>
+
+    <div class="gauge" aria-hidden="true">
+      <svg viewBox="0 0 400 214">
+        <path d="M 60 200 A 140 140 0 0 1 340 200" fill="none" stroke="#e6e6e6" stroke-width="1"/>
+        <g id="ticks"></g>
+        <g id="needle">
+          <line x1="200" y1="200" x2="200" y2="72" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="200" cy="200" r="4"/>
+        </g>
+        <text x="60" y="214" text-anchor="middle">低い</text>
+        <text x="340" y="214" text-anchor="middle">高い</text>
+      </svg>
+    </div>
+
+    <div class="reading"><div id="note">–</div></div>
+    <p id="state">マイクをオンにして、弦を1本ずつ鳴らしてください</p>
+    <p id="info"></p>
+
+    <ol class="strings" id="strings"></ol>
+
+    <button type="button" id="start">マイクをオンにする</button>
+    <p class="hint">標準チューニング　ギター：E A D G B E　／　ウクレレ：G C E A</p>
   </div>
+</main>
 
-  <div class="gauge">
-    <svg viewBox="0 0 400 230">
-      <defs>
-        <linearGradient id="arc" x1="0" x2="1">
-          <stop offset="0" stop-color="#ff4d4d"/><stop offset=".35" stop-color="#ffb020"/>
-          <stop offset=".5" stop-color="#3ddc84"/><stop offset=".65" stop-color="#ffb020"/>
-          <stop offset="1" stop-color="#ff4d4d"/>
-        </linearGradient>
-        <filter id="blur"><feGaussianBlur stdDeviation="6"/></filter>
-      </defs>
-      <path d="M 40 210 A 160 160 0 0 1 360 210" fill="none" stroke="url(#arc)" stroke-width="10"
-            stroke-linecap="round" opacity=".9"/>
-      <path d="M 40 210 A 160 160 0 0 1 360 210" fill="none" stroke="url(#arc)" stroke-width="10"
-            stroke-linecap="round" filter="url(#blur)" opacity=".5"/>
-      <g id="ticks"></g>
-      <g id="needle">
-        <line x1="200" y1="210" x2="200" y2="62" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
-        <circle cx="200" cy="210" r="9" fill="#fff"/>
-      </g>
-      <text x="22" y="226" fill="#ff4d4d" font-size="26" font-weight="700">♭</text>
-      <text x="360" y="226" fill="#ff4d4d" font-size="26" font-weight="700">♯</text>
-    </svg>
-    <div id="note">♪</div>
-  </div>
-
-  <div id="info"><span id="freq"></span><span id="cents"></span></div>
-  <div class="pegs" id="strings"></div>
-
-  <button id="start" aria-label="mic">
-    <svg viewBox="0 0 24 24"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm7-4a7 7 0 0 1-14 0H3a9 9 0 0 0 8 8.94V23h2v-3.06A9 9 0 0 0 21 11h-2z"/></svg>
-  </button>
+<footer><div class="wrap">© 4stories</div></footer>
 
 <script>
 const TUNINGS = {
-  guitar:  [["E2",82.41],["A2",110.00],["D3",146.83],["G3",196.00],["B3",246.94],["E4",329.63]],
-  ukulele: [["G4",392.00],["C4",261.63],["E4",329.63],["A4",440.00]],
+  // [音名, 周波数, 弦番号]
+  guitar:  [["E2",82.41,6],["A2",110.00,5],["D3",146.83,4],["G3",196.00,3],["B3",246.94,2],["E4",329.63,1]],
+  ukulele: [["G4",392.00,4],["C4",261.63,3],["E4",329.63,2],["A4",440.00,1]],
 };
+const IN_TUNE = 5;   // ±5セント以内なら「合っています」
 let mode = "guitar", ctx, analyser, buf, smooth = null, lastHit = 0;
 const $ = id => document.getElementById(id);
-const root = document.documentElement.style;
 
-// 目盛り (±50cent = ±60°)
+// 目盛り：±50セントを ±60° に。10セントごと、中央だけ長く濃く
 $("ticks").innerHTML = Array.from({length: 11}, (_, i) => {
-  const a = (i - 5) * 12 * Math.PI / 180, major = i === 5 || i % 5 === 0, r1 = major ? 132 : 140;
-  const p = r => `${200 + r * Math.sin(a)} ${210 - r * Math.cos(a)}`;
-  return `<line x1="${p(r1).split(" ")[0]}" y1="${p(r1).split(" ")[1]}" x2="${p(154).split(" ")[0]}" y2="${p(154).split(" ")[1]}"
-    stroke="#fff" stroke-opacity="${i === 5 ? 1 : .5}" stroke-width="${i === 5 ? 4 : 2}"/>`;
+  const a = (i - 5) * 12 * Math.PI / 180, center = i === 5;
+  const r1 = center ? 116 : 128, r2 = 140;
+  const x = r => (200 + r * Math.sin(a)).toFixed(1), y = r => (200 - r * Math.cos(a)).toFixed(1);
+  return `<line x1="${x(r1)}" y1="${y(r1)}" x2="${x(r2)}" y2="${y(r2)}" stroke="${center ? "#1a1a1a" : "#b5b5b5"}" stroke-width="1"/>`;
 }).join("");
 
 function renderStrings() {
-  $("strings").innerHTML = TUNINGS[mode].map(([n]) => `<div class="peg" data-n="${n}">${n.replace(/\d/, "")}</div>`).join("");
+  $("strings").innerHTML = TUNINGS[mode].map(([n, , no]) =>
+    `<li class="str" data-n="${n}"><span>${no}弦</span><b>${n.replace(/\d/, "")}</b></li>`).join("");
 }
 document.querySelectorAll(".modes button").forEach(b => b.onclick = () => {
   mode = b.dataset.mode;
-  document.querySelectorAll(".modes button").forEach(x => x.classList.toggle("active", x === b));
-  renderStrings(); smooth = null;
+  document.querySelectorAll(".modes button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  renderStrings(); smooth = null; idle();
 });
 renderStrings();
 
@@ -134,28 +166,39 @@ function detectPitch(x, sr) {
   return sr / (best + (a - c) / (2 * (a - 2 * b + c) || 1));
 }
 
+// 一番近い弦とのずれ(セント)
+function nearest(f) {
+  const [name, target] = TUNINGS[mode].reduce((p, c) =>
+    Math.abs(Math.log(f / c[1])) < Math.abs(Math.log(f / p[1])) ? c : p);
+  return { name, cents: 1200 * Math.log2(f / target) };
+}
+
+function idle() {
+  $("app").classList.remove("ok");
+  $("needle").style.transform = "rotate(0deg)";
+  $("note").textContent = "–";
+  $("info").textContent = "";
+  if (analyser) $("state").textContent = "弦を鳴らしてください";
+  document.querySelectorAll(".str").forEach(s => s.classList.remove("hit"));
+}
+
 function update(now) {
   analyser.getFloatTimeDomainData(buf);
   const f = detectPitch(buf, ctx.sampleRate);
   if (f) {
     lastHit = now;
     smooth = smooth && Math.abs(1200 * Math.log2(f / smooth)) < 100 ? smooth * 0.6 + f * 0.4 : f;
-    const [name, target] = TUNINGS[mode].reduce((p, c) =>
-      Math.abs(Math.log(smooth / c[1])) < Math.abs(Math.log(smooth / p[1])) ? c : p);
-    const cents = 1200 * Math.log2(smooth / target);
-    const clamped = Math.max(-50, Math.min(50, cents));
-    const closeness = Math.max(0, 1 - Math.abs(cents) / 30);   // 1=ぴったり
+    const { name, cents } = nearest(smooth);
+    const ok = Math.abs(cents) < IN_TUNE;
+    const r = Math.round(cents);
+    $("app").classList.toggle("ok", ok);
     $("note").innerHTML = name.replace(/\d/, "") + `<small>${name.slice(-1)}</small>`;
-    $("freq").textContent = smooth.toFixed(1) + " Hz";
-    $("cents").textContent = (cents > 0 ? "+" : "") + Math.round(cents);
-    $("needle").style.transform = `rotate(${clamped * 1.2}deg)`;
-    root.setProperty("--hue", Math.round(closeness * 140 + 5));   // 赤橙 → 緑
-    root.setProperty("--glow", Math.abs(cents) < 5 ? 1 : closeness * .4);
-    document.querySelectorAll(".peg").forEach(s => s.classList.toggle("hit", s.dataset.n === name));
-  } else if (now - lastHit > 1500) {
-    root.setProperty("--glow", 0);
-    $("needle").style.transform = "rotate(0deg)";
-    document.querySelectorAll(".peg").forEach(s => s.classList.remove("hit"));
+    $("state").textContent = ok ? "合っています" : cents < 0 ? "低い ― 弦を締めてください" : "高い ― 弦をゆるめてください";
+    $("info").textContent = `${smooth.toFixed(1)} Hz　${r > 0 ? "+" : r < 0 ? "−" : "±"}${Math.abs(r)} セント`;
+    $("needle").style.transform = `rotate(${Math.max(-50, Math.min(50, cents)) * 1.2}deg)`;
+    document.querySelectorAll(".str").forEach(s => s.classList.toggle("hit", s.dataset.n === name));
+  } else if (lastHit && now - lastHit > 1500) {
+    lastHit = 0; smooth = null; idle();
   }
   requestAnimationFrame(update);
 }
@@ -165,18 +208,24 @@ $("start").onclick = async () => {
     // iOS Safari: AudioContext はタップ直後(await より前)に作って resume する
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     ctx.resume();
-    if (!navigator.mediaDevices?.getUserMedia) throw new Error("mic unsupported");
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error("unsupported");
+    // 声向けの雑音除去や音量の自動調整は、楽器の音程検出の邪魔になるので切る
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+    });
     await ctx.resume();
     analyser = ctx.createAnalyser();
     analyser.fftSize = 8192;
     buf = new Float32Array(analyser.fftSize);
     ctx.createMediaStreamSource(stream).connect(analyser);
     $("start").hidden = true;
+    $("state").textContent = "弦を鳴らしてください";
     requestAnimationFrame(update);
   } catch (e) {
-    $("info").style.opacity = 1;
-    $("info").textContent = "⚠ " + e.name + ": " + e.message;
+    $("state").textContent =
+      e.name === "NotAllowedError" ? "マイクが許可されませんでした。ブラウザの設定でマイクを許可してください" :
+      e.name === "NotFoundError" ? "マイクが見つかりませんでした" :
+      "このブラウザではマイクを使えませんでした（" + e.name + "）";
   }
 };
 </script>
