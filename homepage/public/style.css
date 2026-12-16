@@ -50,8 +50,14 @@ main { max-width: 1240px; margin: 0 auto; padding: 96px 24px 0; display: flex; f
 .group h3 + .item { padding-top: 0; }
 .item .title { font-size: 18px; }
 .item p { margin: 2px 0 0; color: #444; font-size: 14px; }
-.shots { display: flex; gap: 8px; margin-top: 12px; opacity: 0.85; }
+.item .note { margin-left: 12px; font-size: 12px; color: #6b6b6b; }
+.shots { display: flex; gap: 8px; margin-top: 12px; }
+.shots button { padding: 0; border: 0; background: none; cursor: zoom-in; opacity: 0.85; transition: opacity .15s; }
+.shots button:hover, .shots button:focus-visible { opacity: 1; }
 .shots img { display: block; width: 140px; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: top; border: 1px solid #eee; }
+.zoom { padding: 0; border: 0; background: none; max-width: 92vw; max-height: 92vh; overflow: visible; cursor: zoom-out; }
+.zoom::backdrop { background: rgba(255, 255, 255, 0.88); }
+.zoom img { display: block; max-width: 92vw; max-height: 92vh; width: auto; height: auto; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14), 0 10px 28px rgba(0, 0, 0, 0.12); }
 .links { display: flex; flex-wrap: wrap; gap: 8px 40px; font-size: 15px; }
 
 footer {
