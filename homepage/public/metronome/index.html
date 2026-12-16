@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>裏拍メトロノーム</title>
+<meta name="description" content="裏拍のメトロノーム。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500&family=Noto+Serif+JP:wght@500;600&display=swap">
+<style>
+  :root { --fg:#1a1a1a; --mute:#6b6b6b; --faint:#c8c8c8; --line:#e6e6e6; --accent:#7a2e3a; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:#fff; color:var(--fg); font:16px/1.9 "Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;
+         -webkit-text-size-adjust:100%; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; }
+  h1, .brand, #bpm { font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif; }
+  button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; touch-action:manipulation; }
+
+  .wrap { width:100%; max-width:640px; margin:0 auto; padding:0 24px; }
+  header { border-bottom:1px solid var(--line); }
+  header .wrap { display:flex; align-items:center; min-height:72px; }
+  .brand { font-size:20px; font-weight:600; letter-spacing:.12em; margin:0; line-height:1.5; }
+
+  main { flex:1; }
+  main .wrap { padding-top:40px; padding-bottom:56px; }
+
+  /* 切り替え（下線） */
+  .seg { display:flex; gap:28px; flex-wrap:wrap; }
+  .seg button { font-size:15px; letter-spacing:.08em; color:var(--mute); border-bottom:1px solid transparent; padding:2px 0; line-height:1.6; }
+  .seg button[aria-pressed="true"] { color:var(--fg); border-bottom-color:var(--fg); }
+  .seg button:hover { color:var(--accent); }
+  .views { justify-content:center; gap:36px; }
+
+  /* 楽譜 */
+  .view { margin-top:28px; }
+  .view[hidden] { display:none; }
+  .score { display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid var(--line); border-left:1px solid var(--line); }
+  .bar { position:relative; border-right:1px solid var(--line); border-bottom:1px solid var(--line); padding:8px 8px 12px; cursor:pointer;
+         transition:background .15s; }
+  .bar:hover { background:#fafafa; }
+  .bar .no { font-size:11px; color:var(--mute); letter-spacing:.04em; line-height:1; font-variant-numeric:tabular-nums; }
+  .bar.cur .no { color:var(--fg); }
+  .bar.cur::after { content:""; position:absolute; left:-1px; right:-1px; bottom:-1px; height:2px; background:var(--fg); }
+  .beats { display:grid; height:56px; margin-top:10px; }
+  .beat { display:flex; align-items:flex-end; justify-content:center; gap:7px; }
+  .on { width:7px; height:7px; border-radius:50%; background:var(--fg); margin-bottom:1px; transition:transform .06s; }
+  .off { width:2px; height:26px; background:var(--accent); opacity:.3; transition:height .06s, opacity .06s; }
+  .beat.hit-on .on { transform:scale(1.7); }
+  .beat.hit-off .off { height:46px; opacity:1; }
+
+  /* 振り子 */
+  .pend svg { width:100%; max-width:420px; display:block; margin:0 auto; overflow:visible; }
+  #arm { color:var(--fg); }
+  .pend .count { display:flex; justify-content:center; gap:28px; margin-top:8px; font-size:15px; color:var(--faint);
+                 font-variant-numeric:tabular-nums; letter-spacing:.04em; }
+  .pend .count span { width:16px; text-align:center; transition:color .06s; }
+  .pend .count span.hit-on { color:var(--fg); }
+  .pend .count span.hit-off { color:var(--accent); }
+  .progress { display:grid; grid-template-columns:repeat(8,1fr); gap:6px; max-width:280px; margin:20px auto 0; }
+  .progress i { height:1px; background:var(--line); }
+  .progress i.done { background:var(--faint); }
+  .progress i.cur { background:var(--fg); height:2px; margin-top:-.5px; }
+
+  .status { margin:14px 0 0; text-align:center; font-size:13px; color:var(--mute); letter-spacing:.06em;
+            font-variant-numeric:tabular-nums; min-height:1.9em; }
+
+  /* テンポ */
+  .tempo { margin-top:36px; text-align:center; }
+  .bpmrow { display:flex; align-items:center; justify-content:center; gap:6px; }
+  .step { min-width:44px; height:44px; font-size:14px; color:var(--mute); font-variant-numeric:tabular-nums; letter-spacing:.02em; }
+  .step:hover { color:var(--accent); }
+  #bpm { font-size:clamp(72px,20vw,104px); font-weight:500; line-height:1; min-width:3.2ch; letter-spacing:.01em;
+         font-variant-numeric:tabular-nums; user-select:none; }
+  .unit { font-size:11px; color:var(--mute); letter-spacing:.16em; margin-top:6px; }
+  .presets { justify-content:center; gap:24px; margin-top:18px; }
+  .presets button { font-size:14px; font-variant-numeric:tabular-nums; }
+
+  input[type=range] { -webkit-appearance:none; appearance:none; width:100%; height:28px; background:transparent; margin:0; cursor:pointer; touch-action:manipulation; }
+  input[type=range]::-webkit-slider-runnable-track { height:1px; background:var(--faint); }
+  input[type=range]::-moz-range-track { height:1px; background:var(--faint); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--fg); border:0; margin-top:-6.5px; }
+  input[type=range]::-moz-range-thumb { width:14px; height:14px; border-radius:50%; background:var(--fg); border:0; }
+  input[type=range]:hover::-webkit-slider-thumb { background:var(--accent); }
+  input[type=range]:hover::-moz-range-thumb { background:var(--accent); }
+  #bpmSlider { max-width:420px; margin-top:14px; }
+
+  /* 再生 */
+  .transport { display:flex; justify-content:center; align-items:center; gap:28px; margin-top:32px; }
+  #play { font-size:15px; letter-spacing:.12em; border:1px solid var(--fg); padding:10px 0; width:160px; transition:color .15s, border-color .15s, background .15s; }
+  #play:hover { color:var(--accent); border-color:var(--accent); }
+  #play[aria-pressed="true"] { background:var(--fg); color:#fff; }
+  #play[aria-pressed="true"]:hover { background:var(--accent); border-color:var(--accent); color:#fff; }
+  #reset { font-size:14px; color:var(--mute); letter-spacing:.08em; }
+  #reset:hover { color:var(--accent); }
+
+  /* 設定 */
+  .settings { margin:48px 0 0; border-top:1px solid var(--line); }
+  .row { display:grid; grid-template-columns:96px 1fr; align-items:center; gap:16px; padding:14px 0; border-bottom:1px solid var(--line); }
+  .row[hidden] { display:none; }
+  .row dt { font-size:13px; color:var(--mute); letter-spacing:.08em; }
+  .row dd { margin:0; }
+  .row .seg { gap:22px; }
+  .row .seg button { font-size:14px; }
+
+  footer { border-top:1px solid var(--line); }
+  footer .wrap { padding-top:24px; padding-bottom:32px; font-size:12px; color:var(--mute); }
+
+  @media (max-width:520px) {
+    main .wrap { padding-top:32px; }
+    .score { grid-template-columns:repeat(2,1fr); }
+    .row { grid-template-columns:72px 1fr; gap:12px; }
+    .row .seg { gap:16px; }
+    .presets { gap:18px; }
+    .step { min-width:38px; }
+  }
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1 class="brand">裏拍メトロノーム</h1></div></header>
+
+<main>
+  <div class="wrap">
+    <div class="seg views" data-key="view">
+      <button type="button" data-v="score">楽譜</button>
+      <button type="button" data-v="pendulum">振り子</button>
+    </div>
+
+    <section class="view" id="scoreView">
+      <div class="score" id="score"></div>
+    </section>
+
+    <section class="view pend" id="pendView" hidden>
+      <svg viewBox="0 44 400 192" aria-hidden="true">
+        <path d="M 115.6 71.6 A 176 176 0 0 1 284.4 71.6" fill="none" stroke="#e6e6e6" stroke-width="1"/>
+        <g id="ticks"></g>
+        <g id="arm">
+          <line x1="200" y1="226" x2="200" y2="62" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <rect id="bob" x="190" y="100" width="20" height="24" fill="currentColor"/>
+          <line id="bobLine" x1="190" y1="112" x2="210" y2="112" stroke="#fff" stroke-width="1"/>
+        </g>
+        <circle cx="200" cy="226" r="4" fill="#1a1a1a"/>
+      </svg>
+      <div class="count" id="count"></div>
+      <div class="progress" id="progress"></div>
+    </section>
+
+    <p class="status" id="status"></p>
+
+    <section class="tempo">
+      <div class="bpmrow">
+        <button type="button" class="step" data-d="-5">−5</button>
+        <button type="button" class="step" data-d="-1">−1</button>
+        <div id="bpm">120</div>
+        <button type="button" class="step" data-d="1">+1</button>
+        <button type="button" class="step" data-d="5">+5</button>
+      </div>
+      <div class="unit">BPM</div>
+      <input type="range" id="bpmSlider" min="40" max="240" step="1" value="120" aria-label="テンポ">
+      <div class="seg presets" id="presets"></div>
+    </section>
+
+    <div class="transport">
+      <button type="button" id="play" aria-pressed="false">再生</button>
+      <button type="button" id="reset">最初から</button>
+    </div>
+
+    <dl class="settings">
+      <div class="row"><dt>拍子</dt><dd class="seg" data-key="ts">
+        <button type="button" data-v="4">4/4</button><button type="button" data-v="3">3/4</button><button type="button" data-v="2">2/4</button>
+      </dd></div>
+      <div class="row"><dt>リズム</dt><dd class="seg" data-key="rhythm">
+        <button type="button" data-v="normal">通常</button><button type="button" data-v="swing">スウィング</button>
+      </dd></div>
+      <div class="row"><dt>イントロ</dt><dd class="seg" data-key="intro">
+        <button type="button" data-v="1">2小節</button><button type="button" data-v="0">なし</button>
+      </dd></div>
+      <div class="row"><dt>表拍</dt><dd class="seg" data-key="onbeat">
+        <button type="button" data-v="fadeout">フェードアウト</button><button type="button" data-v="volume">音量</button><button type="button" data-v="off">なし</button>
+      </dd></div>
+      <div class="row" id="onVolRow"><dt>表拍の音量</dt><dd>
+        <input type="range" id="onVol" min="0" max="1" step="0.05" value="1" aria-label="表拍の音量">
+      </dd></div>
+      <div class="row"><dt>音色</dt><dd class="seg" data-key="sound">
+        <button type="button" data-v="digital">電子音</button><button type="button" data-v="woodblock">ウッド</button><button type="button" data-v="click">クリック</button><button type="button" data-v="cowbell">カウベル</button>
+      </dd></div>
+      <div class="row"><dt>音量</dt><dd>
+        <input type="range" id="master" min="0" max="1" step="0.05" value="0.85" aria-label="音量">
+      </dd></div>
+    </dl>
+  </div>
+</main>
+
+<footer><div class="wrap">© 4stories.me</div></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// ---- 設定 ----
+const cfg = { bpm:120, ts:4, rhythm:"normal", onbeat:"fadeout", onVol:1, sound:"digital", master:0.85, intro:true, view:"score" };
+
+// ---- 音 ----
+let ac = null;
+function audio() {
+  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint:"interactive" });
+  return ac;
+}
+// iOS: タップの中で同期的に resume し、無音を1サンプル鳴らす。消音スイッチ対策に audioSession を playback に
+function unlock() {
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+  const c = audio();
+  if (c.state !== "running") c.resume().catch(() => {});
+  try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } catch (e) {}
+}
+
+function env(g, t, peak, dur, attack) {
+  g.gain.setValueAtTime(0.0001, t);
+  if (attack) g.gain.linearRampToValueAtTime(Math.max(0.0001, peak), t + attack);
+  else g.gain.setValueAtTime(Math.max(0.0001, peak), t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+}
+function osc(type, f, t, stop, dest) {
+  const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); o.connect(dest); o.start(t); o.stop(stop); return o;
+}
+function gain(dest) { const g = ac.createGain(); g.connect(dest || ac.destination); return g; }
+
+const SOUNDS = {
+  woodblock(t, off, v) {
+    const f = off ? 1150 : 750, d = off ? 0.055 : 0.045;
+    const g = gain(); env(g, t, v * 0.9, d, 0.003);
+    const o = osc("sine", f * 1.5, t, t + d + 0.02, g); o.frequency.exponentialRampToValueAtTime(f, t + 0.02);
+    const g2 = gain(); env(g2, t, v * 0.35, 0.025);
+    osc("triangle", f * 2.2, t, t + d + 0.02, g2);
+  },
+  click(t, off, v) {
+    const g = gain(); env(g, t, v * 0.85, 0.025);
+    osc("triangle", off ? 2200 : 1200, t, t + 0.035, g);
+  },
+  digital(t, off, v) {
+    const d = off ? 0.06 : 0.045;
+    const g = gain(); env(g, t, v * 0.75, d, 0.003);
+    osc("sine", off ? 1760 : 660, t, t + d + 0.02, g);
+  },
+  cowbell(t, off, v) {
+    const f1 = off ? 845 : 540, f2 = off ? 1280 : 800;
+    const g = gain(); env(g, t, v * 0.5, 0.09);
+    const bp = ac.createBiquadFilter(); bp.type = "bandpass";
+    bp.frequency.setValueAtTime((f1 + f2) / 2, t); bp.Q.setValueAtTime(3.5, t); bp.connect(g);
+    osc("square", f1, t, t + 0.11, bp); osc("square", f2, t, t + 0.11, bp);
+  },
+};
+function sound(t, off, v) {
+  if (v <= 0.005) return;
+  SOUNDS[cfg.sound](Math.max(t, ac.currentTime + 0.005), off, v);
+}
+
+// ---- 進行（先読みスケジューラ） ----
+const S = { running:false, measure:0, beat:0, nextOff:false, nextTime:0, beatStart:0, fadeDone:false, intro:false, introBar:0, timer:null };
+let queue = [];      // これから鳴る音（画面表示用）
+let shown = null;    // いま表示している音
+
+function onFactor(m) {
+  if (cfg.onbeat === "off") return 0;
+  if (cfg.onbeat === "volume") return cfg.onVol;
+  if (S.fadeDone) return 0;
+  return Math.max(0, (7 - m) / 7) * cfg.onVol;
+}
+
+function schedule(t) {
+  if (S.intro) {
+    sound(t, false, cfg.master);
+    queue.push({ t, intro:true, introBar:S.introBar, measure:0, beat:S.beat, off:false, fadeDone:false });
+    return;
+  }
+  const off = S.nextOff, f = onFactor(S.measure);
+  sound(t, off, (off ? 1 : f) * cfg.master);
+  queue.push({ t, intro:false, measure:S.measure, beat:S.beat, off, fadeDone:S.fadeDone });
+}
+
+function advance() {
+  const dur = 60 / Math.max(30, Math.min(300, cfg.bpm));
+  if (S.intro) {
+    S.beatStart += dur; S.nextTime = S.beatStart; S.nextOff = false;
+    if (++S.beat >= cfg.ts) {
+      S.beat = 0;
+      if (++S.introBar >= 2) { S.intro = false; S.introBar = 0; S.measure = 0; }
+    }
+    return;
+  }
+  if (!S.nextOff) {
+    S.nextOff = true;
+    S.nextTime = S.beatStart + dur * (cfg.rhythm === "swing" ? 2 / 3 : 0.5);
+  } else {
+    S.nextOff = false; S.beatStart += dur; S.nextTime = S.beatStart;
+    if (++S.beat >= cfg.ts) {
+      S.beat = 0;
+      if (++S.measure >= 8) { S.measure = 0; if (cfg.onbeat === "fadeout") S.fadeDone = true; }
+    }
+  }
+}
+
+function loop() {
+  if (!S.running) return;
+  while (S.nextTime < ac.currentTime + 0.1) { schedule(S.nextTime); advance(); }
+  S.timer = setTimeout(loop, 25);
+}
+
+function start() {
+  unlock();
+  const from = cursor;
+  S.running = true;
+  S.intro = cfg.intro && from === 0;
+  S.introBar = 0;
+  S.measure = from; S.beat = 0; S.nextOff = false;
+  if (from === 0) S.fadeDone = false;
+  S.nextTime = S.beatStart = ac.currentTime + 0.06;
+  queue = []; shown = null; pend.side = 1; pend.last = null;
+  loop();
+  $("play").setAttribute("aria-pressed", "true"); $("play").textContent = "停止";
+  requestAnimationFrame(frame);
+}
+function stop() {
+  S.running = false; clearTimeout(S.timer);
+  if (shown) cursor = shown.intro ? 0 : shown.measure;
+  queue = []; shown = null;
+  $("play").setAttribute("aria-pressed", "false"); $("play").textContent = "再生";
+  render();
+}
+function jump(m) {
+  cursor = m;
+  if (S.running) {
+    S.intro = false; S.introBar = 0; S.measure = m; S.beat = 0; S.nextOff = false;
+    if (m < 7) S.fadeDone = false;
+    S.nextTime = S.beatStart = Math.max(ac.currentTime + 0.05, S.nextTime);
+    queue = [];
+  } else if (m < 7) S.fadeDone = false;
+  render();
+}
+
+let cursor = 0;   // 停止中に次に始める小節
+
+// ---- 表示 ----
+function now() { return ac.currentTime - (ac.outputLatency || 0); }
+
+function buildScore() {
+  $("score").innerHTML = Array.from({ length:8 }, (_, m) =>
+    `<div class="bar" data-m="${m}"><div class="no">${m + 1}</div><div class="beats" style="grid-template-columns:repeat(${cfg.ts},1fr)">${
+      Array.from({ length:cfg.ts }, () => `<div class="beat"><span class="on"></span><span class="off"></span></div>`).join("")
+    }</div></div>`).join("");
+  $("count").innerHTML = Array.from({ length:cfg.ts }, (_, i) => `<span>${i + 1}</span>`).join("");
+}
+$("progress").innerHTML = "<i></i>".repeat(8);
+
+// 振り子の目盛り
+$("ticks").innerHTML = Array.from({ length:13 }, (_, i) => {
+  const a = (i - 6) * 0.07, c = i === 6, r1 = c ? 150 : 158, r2 = 168;
+  const x = r => (200 + r * Math.sin(a)).toFixed(1), y = r => (226 - r * Math.cos(a)).toFixed(1);
+  return `<line x1="${x(r1)}" y1="${y(r1)}" x2="${x(r2)}" y2="${y(r2)}" stroke="${c ? "#1a1a1a" : "#c8c8c8"}" stroke-width="1"/>`;
+}).join("");
+
+function render() {
+  const e = shown, playing = S.running && e;
+  const cur = playing ? (e.intro ? -1 : e.measure) : cursor;
+  const fadeDone = playing ? e.fadeDone : S.fadeDone;
+  const factor = m => cfg.onbeat === "off" ? 0 : cfg.onbeat === "volume" ? cfg.onVol : fadeDone ? 0 : Math.max(0, (7 - m) / 7) * cfg.onVol;
+
+  document.querySelectorAll(".bar").forEach((bar, m) => {
+    bar.classList.toggle("cur", m === cur);
+    bar.querySelectorAll(".beat").forEach((b, i) => {
+      b.querySelector(".on").style.opacity = Math.max(0.12, factor(m));
+      const hit = playing && !e.intro && m === e.measure && i === e.beat;
+      b.classList.toggle("hit-on", hit && !e.off && factor(m) > 0.01);
+      b.classList.toggle("hit-off", hit && e.off);
+    });
+  });
+  $("count").querySelectorAll("span").forEach((s, i) => {
+    const hit = playing && i === e.beat;
+    s.classList.toggle("hit-on", hit && !e.off && (e.intro || factor(e.measure) > 0.01));
+    s.classList.toggle("hit-off", hit && e.off);
+  });
+  $("progress").querySelectorAll("i").forEach((p, m) => {
+    p.classList.toggle("cur", m === cur);
+    p.classList.toggle("done", cur >= 0 && m < cur);
+  });
+  $("status").textContent = playing && e.intro ? `イントロ ${e.introBar + 1} / 2`
+                          : cur >= 0 ? `${cur + 1} / 8` : "";
+}
+
+// 振り子：表拍で端、裏拍（通常）で真ん中を通る
+const pend = { side:1, last:null };
+function drawPendulum() {
+  const dur = 60 / cfg.bpm;
+  let ang = 0;
+  if (S.running && pend.last !== null) {
+    const f = Math.min(1, Math.max(0, (now() - pend.last) / dur));
+    ang = pend.side * 26 * Math.cos(Math.PI * f);
+  }
+  $("arm").setAttribute("transform", `rotate(${ang.toFixed(2)} 200 226)`);
+  const n = Math.min(1, Math.max(0, (cfg.bpm - 40) / 200));
+  const y = 226 - 176 * (0.82 - n * 0.47);
+  $("bob").setAttribute("y", (y - 12).toFixed(1));
+  $("bobLine").setAttribute("y1", y.toFixed(1)); $("bobLine").setAttribute("y2", y.toFixed(1));
+}
+
+function frame() {
+  if (!S.running) { drawPendulum(); return; }
+  const t = now();
+  let changed = false;
+  while (queue.length && queue[0].t <= t) {
+    shown = queue.shift(); changed = true;
+    if (!shown.off) { pend.side = pend.last === null ? 1 : -pend.side; pend.last = shown.t; }
+  }
+  if (changed) render();
+  if (cfg.view === "pendulum") drawPendulum();
+  requestAnimationFrame(frame);
+}
+
+// ---- 操作 ----
+function setBpm(v) {
+  cfg.bpm = Math.min(240, Math.max(40, Math.round(v)));
+  $("bpm").textContent = cfg.bpm; $("bpmSlider").value = cfg.bpm;
+  syncSeg(); drawPendulum();
+}
+document.querySelectorAll(".step").forEach(b => b.onclick = () => setBpm(cfg.bpm + +b.dataset.d));
+$("bpmSlider").oninput = e => setBpm(+e.target.value);
+$("presets").innerHTML = [80, 100, 120, 140, 160].map(v => `<button type="button" data-v="${v}">${v}</button>`).join("");
+$("presets").querySelectorAll("button").forEach(b => b.onclick = () => setBpm(+b.dataset.v));
+
+const SET = {
+  view: v => { cfg.view = v; $("scoreView").hidden = v !== "score"; $("pendView").hidden = v !== "pendulum"; drawPendulum(); },
+  ts: v => { cfg.ts = +v; buildScore(); },
+  rhythm: v => { cfg.rhythm = v; },
+  intro: v => { cfg.intro = v === "1"; },
+  onbeat: v => { if (v !== cfg.onbeat) S.fadeDone = false; cfg.onbeat = v; $("onVolRow").hidden = v === "off"; },
+  sound: v => { cfg.sound = v; },
+};
+const CUR = { view:() => cfg.view, ts:() => String(cfg.ts), rhythm:() => cfg.rhythm, intro:() => cfg.intro ? "1" : "0", onbeat:() => cfg.onbeat, sound:() => cfg.sound };
+function syncSeg() {
+  document.querySelectorAll(".seg[data-key]").forEach(g =>
+    g.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === CUR[g.dataset.key]())));
+  $("presets").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === cfg.bpm));
+}
+document.querySelectorAll(".seg[data-key] button").forEach(b => b.onclick = () => {
+  SET[b.parentElement.dataset.key](b.dataset.v); syncSeg(); render();
+});
+$("onVol").oninput = e => { cfg.onVol = +e.target.value; render(); };
+$("master").oninput = e => { cfg.master = +e.target.value; };
+
+$("play").onclick = () => S.running ? stop() : start();
+$("reset").onclick = () => jump(0);
+$("score").onclick = e => { const bar = e.target.closest(".bar"); if (bar) jump(+bar.dataset.m); };
+document.addEventListener("keydown", e => {
+  if (e.code === "Space" && !e.target.closest("input")) { e.preventDefault(); $("play").click(); }
+});
+// 最初のタッチで音を準備（iOS）
+["touchend", "click"].forEach(t => window.addEventListener(t, unlock, { capture:true, passive:true, once:true }));
+
+buildScore(); syncSeg(); render(); drawPendulum();
+</script>
+</body>
+</html>
