@@ -57,11 +57,13 @@
   if (document.readyState === 'complete') setTimeout(loadRest, 300);
   else window.addEventListener('load', function () { setTimeout(loadRest, 300); });
 
+  // ずれの幅は写真の大きさに合わせる（幅900pxのとき元の値）。小さい画面でも端が切れないように
   function render() {
     var top = order[0];
+    var k = cards[0].el.offsetWidth / 900;
     photos.forEach(function (p, i) {
       var rank = order.indexOf(i);
-      var move = 'translate(' + p[3] + 'px, ' + p[4] + 'px) rotate(' + p[5] + 'deg)';
+      var move = 'translate(' + Math.round(p[3] * k) + 'px, ' + Math.round(p[4] * k) + 'px) rotate(' + p[5] + 'deg)';
       if (i === top && leaving) move = 'translate(-80%, 6%) rotate(' + (p[5] - 12) + 'deg)';
       cards[i].el.style.zIndex = n - rank;
       cards[i].el.style.transform = 'translate(-50%, -50%) ' + move;
@@ -80,5 +82,6 @@
     }, 420);
   });
 
+  window.addEventListener('resize', render);
   render();
 })();
