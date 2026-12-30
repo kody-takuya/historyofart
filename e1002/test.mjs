@@ -1,6 +1,6 @@
 // node test.mjs
 import assert from 'node:assert/strict';
-import { weather } from './worker.js';
+import worker, { weather } from './worker.js';
 const T = (d, h) => `2026-12-${d}T${String(h).padStart(2, '0')}:00:00+09:00`, ms = (d, h) => Date.parse(T(d, h));
 const make = (at, sky, rain, temp) => [{ reportDatetime: at, timeSeries: [
   { timeDefines: sky.map(x => x[0]), areas: [{ area: { code: '130020' }, weathers: sky.map(() => '別') }, { area: { code: '130010' }, weathers: sky.map(x => x[1]) }] },
@@ -16,4 +16,14 @@ assert.equal(weather(pm, ms(31, 0)), '雪か雨 5/-1℃ 40%');
 assert.equal(weather(am, ms(30, 18)), '明日 くもり時々晴れ 9/3℃ 40%');
 assert.equal(weather(pm, ms(30, 17)), 'くもり 10%');
 assert.equal(weather(am, ms(29, 9)), '');
+
+globalThis.fetch = async () => Response.json(am);
+const DB = { prepare: () => ({ bind: k => ({ first: async () => { if (k === 'x') throw new Error('d1'); return k === 'a' ? { text: ' 一行\n二行 ' } : null; } }) }) };
+const ask = async key => (await worker.fetch(new Request('https://4stories.me/e1002', { headers: key ? { 'x-key': key } : {} }), { DB })).text();
+assert.equal((await ask('a')).split('\n')[1], '一行 二行');
+assert.equal((await ask('b')).split('\n')[1], '');
+assert.equal((await ask()).split('\n').length, 3);
+await assert.rejects(ask('x'));
+globalThis.fetch = async () => new Response('', { status: 503 });
+assert.equal(await ask('a'), '\n一行 二行\n');
 console.log('ok');

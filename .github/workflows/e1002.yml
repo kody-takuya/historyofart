@@ -22,5 +22,5 @@ jobs:
       - name: Check
         run: |
           sleep 15
-          out="$(curl -sS -m 20 -w '%{http_code}' https://4stories.me/e1002)"
+          out="$(curl -sS -m 20 -H 'x-key: 0' -w '%{http_code}' https://4stories.me/e1002)"
           echo "::notice title=e1002::$(echo "$out" | tr '\n' '|')"

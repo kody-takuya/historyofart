@@ -28,20 +28,18 @@ export function weather(json, ms) {
 
 export default {
   async fetch(request, env) {
-    const line = async f => { try { return (await f()).replace(/\s+/g, ' ').trim(); } catch (e) { console.log(e.message); return ''; } };
-    const [sky, memo] = await Promise.all([
-      line(async () => {
+    const sky = async () => {
+      try {
         const r = await fetch(FORECAST, { cf: { cacheTtl: 300, cacheEverything: true }, signal: AbortSignal.timeout(4000) });
         if (!r.ok) throw new Error(`jma ${r.status}`);
         return weather(await r.json(), Date.now());
-      }),
-      line(async () => {
-        const key = request.headers.get('x-key');
-        if (!key) return '';
-        const row = await env.DB.prepare('SELECT text FROM memo WHERE id = 1 AND EXISTS (SELECT 1 FROM device WHERE key = ?)').bind(key).first();
-        return row?.text ?? '';
-      }),
-    ]);
-    return new Response(`${sky}\n${memo}\n`, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
+      } catch (e) { console.log(e.message); return ''; }
+    };
+    // 読めない時は500になり、本体は前のメモを残す
+    const memo = async key => key
+      ? (await env.DB.prepare('SELECT text FROM memo WHERE id = 1 AND EXISTS (SELECT 1 FROM device WHERE key = ?)').bind(key).first())?.text ?? ''
+      : '';
+    const lines = (await Promise.all([sky(), memo(request.headers.get('x-key'))])).map(s => s.replace(/\s+/g, ' ').trim());
+    return new Response(lines.join('\n') + '\n', { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
   },
 };
