@@ -1,0 +1,10 @@
+name = "e1002"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+routes = [{ pattern = "4stories.me/e1002", zone_name = "4stories.me" }]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "e1002"
+database_id = "f4188698-62b7-4a67-98ba-d8cf3468b52c"

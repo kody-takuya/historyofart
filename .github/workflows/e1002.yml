@@ -1,0 +1,26 @@
+name: Deploy e1002 (4stories.me/e1002)
+on:
+  push:
+    branches: [main]
+    paths: ['e1002/**', '.github/workflows/e1002.yml']
+  workflow_dispatch:
+concurrency: { group: e1002, cancel-in-progress: false }
+permissions: { contents: read }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: e1002 } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node test.mjs
+      - name: Cloudflare Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --yes wrangler@4 deploy
+      - name: Check
+        run: |
+          sleep 15
+          out="$(curl -sS -m 20 -w '%{http_code}' https://4stories.me/e1002)"
+          echo "::notice title=e1002::$(echo "$out" | tr '\n' '|')"
