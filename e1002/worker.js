@@ -13,7 +13,8 @@ export function weather(json, ms) {
 
   const i = sky.timeDefines.findIndex(t => day(t) === date);
   if (i < 0) return '';
-  const words = at(sky, '130010').weathers[i].split('所により')[0].replace(/\s/g, '');
+  const words = at(sky, '130010').weathers[i].split('所により')[0].replace(/\s/g, '')
+    .replace(/^(晴れ|くもり|雨|雪)(?!時々|一時|後|のち|か|で|$)/, '$1 ');
 
   const pops = at(rain, '130010').pops.filter((p, k) => p !== '' && day(rain.timeDefines[k]) === date).map(Number);
   // 9時の値が最高、0時の値が最低。発表日当日の最低は意味のない値

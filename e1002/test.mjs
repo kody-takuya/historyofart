@@ -9,8 +9,8 @@ const make = (at, sky, rain, temp) => [{ reportDatetime: at, timeSeries: [
 const am = make(T(30, 5), [[T(30, 5), '晴れ　夜　くもり　所により　雨'], [T(31, 0), 'くもり　時々　晴れ']],
   [[T(30, 6), '0'], [T(30, 12), '20'], [T(30, 18), '10'], [T(31, 0), '30'], [T(31, 6), '40']], [[T(30, 9), '12'], [T(30, 0), '12'], [T(31, 0), '3'], [T(31, 9), '9']]);
 const pm = make(T(30, 17), [[T(30, 17), 'くもり'], [T(31, 0), '雪　か　雨']], [[T(30, 18), '10'], [T(31, 0), '30'], [T(31, 6), '40']], [[T(31, 0), '-1'], [T(31, 9), '5']]);
-assert.equal(weather(am, ms(30, 6)), '晴れ夜くもり 12℃ 20%');
-assert.equal(weather(am, ms(30, 15)), '晴れ夜くもり 12℃ 20%');
+assert.equal(weather(am, ms(30, 6)), '晴れ 夜くもり 12℃ 20%');
+assert.equal(weather(am, ms(30, 15)), '晴れ 夜くもり 12℃ 20%');
 assert.equal(weather(pm, ms(30, 18)), '明日 雪か雨 5/-1℃ 40%');
 assert.equal(weather(pm, ms(31, 0)), '雪か雨 5/-1℃ 40%');
 assert.equal(weather(am, ms(30, 18)), '明日 くもり時々晴れ 9/3℃ 40%');
